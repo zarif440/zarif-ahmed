@@ -1,0 +1,5 @@
+"use client";
+import { useEffect,useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+type Photo={path:string;title:string};
+export default function PhotoGallery({paths}:{paths:Photo[]}){const [urls,setUrls]=useState<{url:string;title:string}[]>([]);useEffect(()=>{let active=true;(async()=>{const supabase=createClient();const items=await Promise.all(paths.map(async p=>{const {data}=await supabase.storage.from("zarif-memories").createSignedUrl(p.path,3600);return data?.signedUrl?{url:data.signedUrl,title:p.title}:null;}));if(active)setUrls(items.filter((x):x is {url:string;title:string}=>!!x));})();return()=>{active=false;};},[paths]);if(!paths.length)return null;return <section className="archive-section"><div className="section-heading"><div><div className="eyebrow">PRIVATE PHOTO COLLECTION</div><h2>Photo memories</h2></div><span className="section-number">VISUAL ARCHIVE</span></div><div className="photo-grid">{urls.map((p,i)=><figure key={p.url}><img src={p.url} alt={p.title}/><figcaption>{p.title}</figcaption></figure>)}</div></section>}
