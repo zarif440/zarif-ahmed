@@ -141,3 +141,51 @@
 @media(max-width:1050px){.future-dashboard{grid-template-columns:210px minmax(0,1fr)}.future-sidebar{padding-left:15px;padding-right:15px}.future-main{padding-left:25px;padding-right:25px}.future-orbit{margin-right:1%;transform:scale(.82)}.future-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.future-space-art{right:3%;opacity:.75}}
 @media(max-width:720px){.future-dashboard{display:block}.future-sidebar{position:relative;height:auto;padding:14px 17px;border-right:0;border-bottom:1px solid #ffffff16}.future-logo{font-size:12px}.future-sidebar .future-side-label,.future-side-bottom{display:none}.future-sidebar nav{display:flex;gap:6px;margin-top:13px;overflow-x:auto}.future-sidebar nav a{padding:9px 11px;white-space:nowrap;font-size:10px}.future-sidebar nav a small{display:none}.future-sidebar nav a b{font-size:13px}.future-main{padding:0 16px 20px}.future-topbar{height:54px;font-size:7px}.future-user{font-size:8px}.future-welcome{min-height:220px;padding:30px 0}.future-welcome h1{font-size:43px}.future-welcome p{font-size:11px;max-width:270px}.future-orbit{position:absolute;right:-52px;opacity:.3;transform:scale(.72)}.future-stats{gap:8px;margin-bottom:34px}.future-stats article{padding:13px}.future-stats article>span{font-size:7px}.future-stats strong{font-size:23px}.future-stats small{font-size:9px}.future-section-head h2{font-size:19px}.future-spaces{grid-template-columns:1fr}.future-space{min-height:175px;padding:18px}.future-space-copy{max-width:72%}.future-space-copy h3{font-size:17px}.future-space-art{width:110px;height:110px;right:2%;opacity:.7}.future-lower-grid{grid-template-columns:1fr;margin-top:30px}.future-create,.future-recent{padding:16px}.future-index{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.future-space{transition:none}.future-space:hover{transform:none}}
+
+
+/* GLOBAL GALAXY — subtle stars with pointer-reactive depth */
+html,body{min-height:100%;background:#060914}
+body{position:relative;isolation:isolate;background:
+  radial-gradient(ellipse at 14% 12%,#24204455 0,transparent 34%),
+  radial-gradient(ellipse at 88% 72%,#16364a44 0,transparent 38%),
+  linear-gradient(145deg,#070a16 0%,#080d1a 48%,#060914 100%)}
+.global-starfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.global-starfield:before,.global-starfield:after{content:"";position:absolute;inset:-3%;pointer-events:none;will-change:transform}
+.global-starfield:before{
+  opacity:.64;
+  background-image:
+    radial-gradient(1px 1px at 7% 13%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 19% 71%,#d9d2ff 98%,transparent),
+    radial-gradient(1.4px 1.4px at 32% 28%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 46% 84%,#c8e9ff 98%,transparent),
+    radial-gradient(1.2px 1.2px at 58% 17%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 71% 63%,#e3d8ff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 83% 31%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 94% 88%,#c9e4ff 98%,transparent);
+  background-size:310px 260px;
+  transform:translate3d(calc(var(--pointer-x,0)*-13px),calc(var(--pointer-y,0)*-13px),0);
+  animation:galaxyDrift 48s linear infinite
+}
+.global-starfield:after{
+  opacity:.32;
+  background-image:
+    radial-gradient(1px 1px at 12% 36%,#b9a8ff 98%,transparent),
+    radial-gradient(2px 2px at 39% 59%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 66% 9%,#d4f4ff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 91% 48%,#d8c9ff 98%,transparent);
+  background-size:470px 390px;
+  transform:translate3d(calc(var(--pointer-x,0)*-25px),calc(var(--pointer-y,0)*-25px),0);
+  animation:galaxyDrift 72s linear infinite reverse
+}
+@keyframes galaxyDrift{from{background-position:0 0}to{background-position:310px 260px}}
+/* Let the galaxy show through page canvases while keeping cards readable */
+.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen{background-color:transparent!important}
+.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen{position:relative;z-index:1}
+.future-dashboard{background-image:radial-gradient(ellipse at 78% 0%,#24204a55 0,transparent 34%)}
+.app-shell{background-image:radial-gradient(ellipse at 85% 0%,#1a223577 0,transparent 32%)}
+.archive-home,.capsule-home{background-image:radial-gradient(ellipse at 75% 0%,#26213b66 0,transparent 36%)}
+.moaana-page{background-image:radial-gradient(ellipse at 50% 42%,#302016aa 0,#17121a99 34%,#090d14aa 74%)}
+.next-chapter-page{background-image:radial-gradient(ellipse at 50% 42%,#35241acc,#11131bcc 62%,#080b12cc)}
+.login-screen{background-image:radial-gradient(ellipse at 50% 30%,#171d35bb 0,#090d18aa 45%,#05070caa 100%)}
+@media(prefers-reduced-motion:reduce){.global-starfield:before,.global-starfield:after{animation:none;transform:none}}
+@media(max-width:720px){.global-starfield:before{opacity:.48}.global-starfield:after{opacity:.22}}
