@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const BUCKET = "zarif-videos";
@@ -15,7 +15,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const lastClipKey = "zarif-video-last-" + userId;
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     }
   }, [clip]);
 
-  async function addVideo(event: React.ChangeEvent<HTMLInputElement>) {
+  async function addVideo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
