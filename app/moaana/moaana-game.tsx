@@ -25,6 +25,34 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const [talkCount, setTalkCount] = useState(0);
   const finishing = useRef(false);
 
+  function playMeow() {
+    try {
+      const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = new AudioContextClass();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(520, ctx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+      oscillator.frequency.exponentialRampToValueAtTime(390, ctx.currentTime + 0.42);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.48);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.5);
+      oscillator.onended = () => void ctx.close();
+    } catch { /* Audio may be blocked until the visitor interacts. */ }
+  }
+
+  useEffect(() => {
+    if (!initialState?.is_fed) playMeow();
+  // Play Moaana's greeting meow when the page opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!feedStartedAt || isFed) return;
     let active = true;
@@ -95,6 +123,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const seconds = Math.ceil(remaining / 1000);
 
   function talkToMoaana() {
+    playMeow();
     const lines = isFed
       ? ["Thank you for taking care of me! 💗", "I’m so happy now. Prrrr… 😻", "Can we play a little more? ✨"]
       : eating
