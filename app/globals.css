@@ -400,3 +400,15 @@ body{position:relative;isolation:isolate;background:
 .future-world .future-space-art>span{color:#f2c58d}
 @media(max-width:900px){.future-spaces{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:600px){.future-spaces{grid-template-columns:1fr!important}.future-space{display:grid;grid-template-columns:82px 1fr;align-items:center}.future-space-art{min-height:100px}.future-space-copy{padding:12px}}
+
+
+/* Remove the black-hole artwork; retain the original subtle star layers. */
+.global-blackhole,.cosmic-nebula,.cosmic-grain,.blackhole-hint{display:none!important}
+.global-starfield{background:transparent!important}
+.global-starfield:before{transform:translate3d(calc(var(--pointer-x,0)*-4px),calc(var(--pointer-y,0)*-4px),0)!important}
+.global-starfield:after{transform:translate3d(calc(var(--pointer-x,0)*-7px),calc(var(--pointer-y,0)*-7px),0)!important}
+.global-bg-zoomed .global-starfield{background:transparent!important}
+.world-photo-frame{cursor:zoom-in;transition:transform .35s ease,box-shadow .35s ease;transform-origin:center;will-change:transform}
+.world-photo-frame.is-cursor-zoomed{position:relative;z-index:8;animation:none!important;cursor:zoom-out;box-shadow:0 25px 65px #000c,0 0 48px #a99aff99}
+.world-stage{isolation:isolate}
+@media(prefers-reduced-motion:reduce){.world-photo-frame{transition:none}}
