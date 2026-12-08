@@ -412,3 +412,9 @@ body{position:relative;isolation:isolate;background:
 .world-photo-frame.is-cursor-zoomed{position:relative;z-index:8;animation:none!important;cursor:zoom-out;box-shadow:0 25px 65px #000c,0 0 48px #a99aff99}
 .world-stage{isolation:isolate}
 @media(prefers-reduced-motion:reduce){.world-photo-frame{transition:none}}
+
+
+/* Make back navigation clearly visible and easy to tap. */
+.video-library-back,.archive-brand,.world-header .moaana-brand{display:inline-flex!important;align-items:center;gap:10px;padding:12px 18px!important;min-height:46px;border:1px solid #b9a8ed66;border-radius:12px;background:#15172a99;color:#f0eaff!important;font:700 12px 'DM Mono',monospace!important;letter-spacing:.1em;box-shadow:0 5px 22px #0004;transition:background .2s,border-color .2s,transform .2s}
+.video-library-back:hover,.archive-brand:hover,.world-header .moaana-brand:hover{background:#292440;border-color:#c9b8ff;transform:translateY(-1px)}
+@media(max-width:700px){.video-library-back,.archive-brand,.world-header .moaana-brand{min-height:44px;padding:11px 14px!important;font-size:11px!important}}
