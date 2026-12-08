@@ -28,5 +28,19 @@ export default function Starfield() {
     };
   }, []);
 
-  return <div className="global-starfield" aria-hidden="true" />;
+  const toggleZoom = () => document.querySelector(".global-blackhole")?.classList.toggle("is-zoomed");
+  return <div className="global-starfield" aria-hidden="true">
+    <div className="cosmic-nebula cosmic-nebula-a" />
+    <div className="cosmic-nebula cosmic-nebula-b" />
+    <div className="global-blackhole" onDoubleClick={toggleZoom}>
+      <div className="blackhole-lensing"><i /><b /></div>
+      <div className="blackhole-disk blackhole-disk-back" />
+      <div className="blackhole-shadow" />
+      <div className="blackhole-photon-ring" />
+      <div className="blackhole-disk blackhole-disk-front" />
+      <div className="blackhole-glow" />
+    </div>
+    <div className="cosmic-grain" />
+    <span className="blackhole-hint">DOUBLE CLICK TO EXPLORE</span>
+  </div>;
 }
