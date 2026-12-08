@@ -28,7 +28,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (!(feedStartedAt && !isFed) && !isFed && Date.now() - lastAction > 30000) setSleeping(true);
+      if (!(feedStartedAt && !isFed) && Date.now() - lastAction > 30000) setSleeping(true);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [feedStartedAt, isFed, lastAction]);
@@ -164,7 +164,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             <div className="moaana-spark spark-a">✦</div><div className="moaana-spark spark-b">✧</div><div className="moaana-spark spark-c">·</div>
             <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""} ${sleeping ? "is-sleeping" : ""}`}>
               <div className="moaana-speech-bubble" aria-live="polite">{sleeping ? "Zzz… I’m dreaming. 😴" : bubble}</div>
-              <Image src="/moaana.webp" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" />
+              <Image src="/moaana.webp" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" onClick={wakeMoaana} />
               {isFed && <span className="moaana-heart heart-one">♥</span>}
               {isFed && <span className="moaana-heart heart-two">♥</span>}
             </div>
@@ -184,7 +184,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
 
             {eating && <div className="meal-timer"><div className="bowl-icon">🥣</div><div><small>MEAL TIME</small><strong>{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</strong></div><div className="meal-orbit">✦</div></div>}
             {!isFed && !eating && <button className="feed-button" onClick={() => { wakeMoaana(); void startFeeding(); }} disabled={busy}>{busy ? "PREPARING HER MEAL…" : "🥣  GIVE MOAANA FOOD"} <span>→</span></button>}
-            <button className="talk-button" onClick={talkToMoaana}>💬  TALK TO MOAANA</button>
+            <div className="moaana-action-row"><button className="talk-button" onClick={talkToMoaana}>💬  TALK TO MOAANA</button><button className="talk-button" onClick={wakeMoaana}>{sleeping ? "☀️ WAKE HER" : "✨ PLAY / WAKE"}</button></div>
             {eating && <div className="feeding-hint"><span className="feeding-dots">•••</span> A happy little meal in progress</div>}
             {isFed && <div className="unlocked-message"><span>✦</span><div><strong>PAGE 04 UNLOCKED</strong><small>Moaana is full. Your journey can continue.</small></div></div>}
             {message && <p className="moaana-message" role="status">{message}</p>}
