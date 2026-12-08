@@ -67,7 +67,7 @@ export default function NextWorld(){
 
  return <main className="next-chapter-page world-page">
   <header className="world-header"><Link href="/" className="moaana-brand">✦ ZARIF / WORLD SPACE</Link><span>PAGE 04 · PERSONAL WORLD</span></header>
-  <section className="world-hero"><div><span className="moaana-eyebrow">YOUR NEXT CHAPTER</span><h1>Build your<br/><em>own world.</em></h1><p>Your private photo space and a live window to the world.</p></div><div className="world-globe"><div className="world-globe-core">✦</div><i/><b/><span/></div></section>
+  <section className="world-hero"><div><span className="moaana-eyebrow">YOUR NEXT CHAPTER · EVENT HORIZON</span><h1>Beyond the<br/><em>event horizon.</em></h1><p>A little universe of memories, curiosity and things still waiting to be discovered.</p></div><div className="world-hero-coordinate">GARGANTUA<br/><strong>01 : 04 : 09</strong><small>DEEP SPACE OBSERVATION</small></div></section>
 
   <section className="world-3d-panel">
    <div className="world-panel-title"><div><small>3D MEMORY FRAME</small><h2>Place a photo in your world.</h2></div><label className="world-upload">{uploading?"UPLOADING…":"＋ ADD PHOTO"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading} onChange={e=>{void upload(e.target.files?.[0]);e.currentTarget.value="";}}/></label></div>
