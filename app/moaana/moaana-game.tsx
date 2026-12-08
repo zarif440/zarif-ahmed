@@ -22,7 +22,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [bubble, setBubble] = useState(initialState?.is_fed ? "Thank you for feeding me! 💗" : "I’m hungry… meow meow! 🥺");
-  const [talkCount, setTalkCount] = useState(0);
+  const [talkCount, setTalkCount] = useState(0);\n  const [sleeping, setSleeping] = useState(false);\n  const [lastAction, setLastAction] = useState(Date.now());\n\n  useEffect(() => {\n    const timer = window.setInterval(() => {\n      if (!eating && !isFed && Date.now() - lastAction > 30000) setSleeping(true);\n    }, 1000);\n    return () => window.clearInterval(timer);\n  }, [eating, isFed, lastAction]);
   const finishing = useRef(false);
 
   function playMeow() {
@@ -153,8 +153,8 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             <div className="moaana-scene-label"><span className="online-pulse" /> MOAANA'S LITTLE ROOM <small>LIVE COMPANION</small></div>
             <div className="moaana-window-glow" />
             <div className="moaana-spark spark-a">✦</div><div className="moaana-spark spark-b">✧</div><div className="moaana-spark spark-c">·</div>
-            <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""}`}>
-              <div className="moaana-speech-bubble" aria-live="polite">{bubble}</div>
+            <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""} ${sleeping ? "is-sleeping" : ""}`}>
+              <div className="moaana-speech-bubble" aria-live="polite">{sleeping ? "Zzz… I’m dreaming. 😴" : bubble}</div>
               <Image src="/moaana.webp" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" />
               {isFed && <span className="moaana-heart heart-one">♥</span>}
               {isFed && <span className="moaana-heart heart-two">♥</span>}
@@ -174,7 +174,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             </div>
 
             {eating && <div className="meal-timer"><div className="bowl-icon">🥣</div><div><small>MEAL TIME</small><strong>{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</strong></div><div className="meal-orbit">✦</div></div>}
-            {!isFed && !eating && <button className="feed-button" onClick={startFeeding} disabled={busy}>{busy ? "PREPARING HER MEAL…" : "🥣  GIVE MOAANA FOOD"} <span>→</span></button>}
+            {!isFed && !eating && <button className="feed-button" onClick={() => { wakeMoaana(); void startFeeding(); }} disabled={busy}>{busy ? "PREPARING HER MEAL…" : "🥣  GIVE MOAANA FOOD"} <span>→</span></button>}
             <button className="talk-button" onClick={talkToMoaana}>💬  TALK TO MOAANA</button>
             {eating && <div className="feeding-hint"><span className="feeding-dots">•••</span> A happy little meal in progress</div>}
             {isFed && <div className="unlocked-message"><span>✦</span><div><strong>PAGE 04 UNLOCKED</strong><small>Moaana is full. Your journey can continue.</small></div></div>}
