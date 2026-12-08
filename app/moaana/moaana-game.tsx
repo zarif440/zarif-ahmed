@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Moaana3D from "./moaana-3d";
 import { createClient } from "@/lib/supabase/client";
 
 type CareState = {
@@ -162,13 +162,8 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             <div className="moaana-scene-label"><span className="online-pulse" /> MOAANA'S LITTLE ROOM <small>LIVE COMPANION</small></div>
             <div className="moaana-window-glow" />
             <div className="moaana-spark spark-a">✦</div><div className="moaana-spark spark-b">✧</div><div className="moaana-spark spark-c">·</div>
-            <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""} ${sleeping ? "is-sleeping" : ""}`}>
-              <div className="moaana-speech-bubble" aria-live="polite">{sleeping ? "Zzz… I’m dreaming. 😴" : bubble}</div>
-              <Image src="/moaana.webp" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" onClick={wakeMoaana} />
-              {isFed && <span className="moaana-heart heart-one">♥</span>}
-              {isFed && <span className="moaana-heart heart-two">♥</span>}
-            </div>
-            <div className="moaana-floor" />
+            <Moaana3D fed={isFed} onFeed={() => { setBubble("Yum yum! I’m enjoying my meal! 😽"); }} />
+
             <div className="moaana-nameplate"><strong>MOAANA</strong><span>ORANGE PERSIAN · LEVEL 01</span></div>
           </div>
 
