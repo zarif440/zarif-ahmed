@@ -141,7 +141,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
                 playsInline
                 preload="auto"
                 controlsList="nodownload"
-                onError={() => setMessage("এই ভিডিওটি চালানো যাচ্ছে না। MP4 বা WebM ফরম্যাট ব্যবহার করো।")}
+                onError={() => setMessage("This video cannot be played. Try an MP4 or WebM file.")}
               />
             ) : (
               <div className="video-library-empty"><span>▶</span><strong>No videos added yet</strong><small>Select Add Video to upload your first clip.</small></div>
