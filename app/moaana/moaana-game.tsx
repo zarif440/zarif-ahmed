@@ -111,7 +111,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             <div className="moaana-window-glow" />
             <div className="moaana-spark spark-a">✦</div><div className="moaana-spark spark-b">✧</div><div className="moaana-spark spark-c">·</div>
             <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""}`}>
-              <Image src="/moaana.webp" alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" />
+              <Image src="/moaana.svg" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" />
               {isFed && <span className="moaana-heart heart-one">♥</span>}
               {isFed && <span className="moaana-heart heart-two">♥</span>}
             </div>
