@@ -254,3 +254,37 @@ body{position:relative;isolation:isolate;background:
 
 /* True-time 3D Moaana companion game */
 .moaana-3d-game{position:relative;width:100%;max-width:620px;margin:12px auto 0;padding:12px;border:1px solid #b6a4ff30;border-radius:18px;background:linear-gradient(145deg,#11172bdf,#171326e8);box-shadow:0 20px 65px #0006,0 0 35px #9b83f022}.moaana-3d-label{display:flex;align-items:center;gap:9px;color:#d9d2f8;font:9px 'DM Mono';letter-spacing:.13em;padding:5px 5px 12px}.moaana-3d-label small{margin-left:auto;color:#92a2bc;font-size:8px}.moaana-3d-canvas{position:relative;width:100%;height:390px;overflow:hidden;border-radius:13px;background:#11182a;touch-action:pan-y}.moaana-3d-canvas canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.moaana-3d-canvas canvas:active{cursor:grabbing}.moaana-3d-hint{position:absolute;z-index:1;bottom:12px;left:0;right:0;text-align:center;color:#b5b6d3;font:8px 'DM Mono';letter-spacing:.12em;pointer-events:none}.moaana-3d-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.moaana-3d-actions button{padding:11px 6px;border:1px solid #a99aff38;border-radius:9px;background:#22203a;color:#e8e3ff;font:9px 'DM Mono';cursor:pointer;transition:transform .2s,background .2s}.moaana-3d-actions button:hover{transform:translateY(-2px);background:#373052}.moaana-3d-actions button:disabled{opacity:.4;cursor:not-allowed}@media(max-width:600px){.moaana-3d-canvas{height:310px}.moaana-3d-game{padding:8px}.moaana-3d-actions button{font-size:8px;padding:10px 3px}}
+
+
+/* Page 03 — private video library */
+.video-library-page{min-height:100vh;position:relative;z-index:1;padding:0 clamp(18px,5vw,76px);background:radial-gradient(ellipse at 50% 40%,#25204466,transparent 58%)}
+.video-library-top{height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #aab5ff20;color:#aeb7d0;font:10px 'DM Mono';letter-spacing:.13em}
+.video-library-top b{color:#a99aff;padding:0 7px}
+.video-library-brand{color:#f2efff;text-decoration:none}
+.video-library-brand span{color:#b8a8ed;padding-right:8px}
+.video-library-content{max-width:1050px;margin:0 auto;padding:52px 0 24px}
+.video-library-heading{text-align:center;margin:0 auto 28px}
+.video-library-eyebrow{color:#a99aff;font:9px 'DM Mono';letter-spacing:.18em}
+.video-library-heading h1{font:700 clamp(42px,7vw,68px) Manrope;letter-spacing:-.055em;margin:13px 0;color:#f3f1ff}
+.video-library-heading h1 em{color:#b8a8ed;font-style:normal}
+.video-library-heading p{color:#aeb7d0;font-size:13px;margin:0}
+.video-library-panel{padding:clamp(14px,2.5vw,25px);border:1px solid #9296d43b;border-radius:22px;background:linear-gradient(145deg,#111827e8,#0b1120ed);box-shadow:0 25px 80px #0006}
+.video-library-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.video-library-panel-head h2{margin:6px 0 0;color:#f1efff;font:650 20px Manrope}
+.video-library-live{color:#82ddc2;font:9px 'DM Mono';letter-spacing:.12em}
+.video-library-player{min-height:240px;display:grid;place-items:center;overflow:hidden;border:1px solid #a99aff30;border-radius:15px;background:radial-gradient(ellipse at 50% 100%,#423b7744,transparent 58%),#050914}
+.video-library-player video{display:block;width:100%;max-height:70vh;min-height:220px;object-fit:contain;background:#03050b}
+.video-library-empty{min-height:260px;display:grid;align-content:center;justify-items:center;gap:12px;padding:30px;text-align:center;color:#dcd7ff}
+.video-library-empty span{font-size:38px;color:#a99aff}
+.video-library-empty strong{font:650 14px Manrope}
+.video-library-empty small{color:#95a1bb;font-size:11px}
+.video-library-message{min-height:18px;margin:13px 2px 0;color:#bcb2f0;font-size:11px;line-height:1.6}
+.video-library-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.video-library-actions button{padding:13px 21px;border:0;border-radius:10px;background:linear-gradient(100deg,#c8b8f3,#a8dfd0);color:#101521;font:800 11px 'DM Mono';letter-spacing:.04em;cursor:pointer}
+.video-library-actions button:disabled{opacity:.6;cursor:wait}
+.video-library-actions small{color:#8793aa;font:9px 'DM Mono';letter-spacing:.08em}
+.video-library-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:26px 0;color:#8190aa;font:9px 'DM Mono';letter-spacing:.1em}
+.video-library-footer a{color:#c9c1ee;text-decoration:none}
+.future-videos .future-space-art{background:radial-gradient(circle,#a99aff38,transparent 68%)}
+.future-videos .future-space-art>span{color:#c7baff}
+@media(max-width:650px){.video-library-page{padding:0 15px}.video-library-top{height:58px;font-size:8px}.video-library-content{padding-top:35px}.video-library-heading p{font-size:11px}.video-library-panel{padding:12px}.video-library-player{min-height:200px}.video-library-player video{min-height:190px}.video-library-actions{align-items:flex-start;flex-direction:column}.video-library-footer{font-size:8px}}
