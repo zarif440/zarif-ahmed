@@ -68,7 +68,7 @@ export default function NextWorld(){
  }
 
  return <main className="next-chapter-page world-page">
-  <header className="world-header"><Link href="/" className="moaana-brand">← BACK / HOME</Link><span>PAGE 04 · PERSONAL WORLD</span></header>
+  <header className="world-header"><Link href="/" className="moaana-brand">← BACK / HOME</Link><span>PAGE 03 · PERSONAL WORLD</span></header>
   <section className="world-hero"><div><span className="moaana-eyebrow">YOUR NEXT CHAPTER · EVENT HORIZON</span><h1>Beyond the<br/><em>event horizon.</em></h1><p>A little universe of memories, curiosity and things still waiting to be discovered.</p></div><div className="world-hero-coordinate">GARGANTUA<br/><strong>01 : 04 : 09</strong><small>DEEP SPACE OBSERVATION</small></div></section>
 
   <section className="world-3d-panel">
