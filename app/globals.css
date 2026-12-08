@@ -418,3 +418,80 @@ body{position:relative;isolation:isolate;background:
 .video-library-back,.archive-brand,.world-header .moaana-brand{display:inline-flex!important;align-items:center;gap:10px;padding:12px 18px!important;min-height:46px;border:1px solid #b9a8ed66;border-radius:12px;background:#15172a99;color:#f0eaff!important;font:700 12px 'DM Mono',monospace!important;letter-spacing:.1em;box-shadow:0 5px 22px #0004;transition:background .2s,border-color .2s,transform .2s}
 .video-library-back:hover,.archive-brand:hover,.world-header .moaana-brand:hover{background:#292440;border-color:#c9b8ff;transform:translateY(-1px)}
 @media(max-width:700px){.video-library-back,.archive-brand,.world-header .moaana-brand{min-height:44px;padding:11px 14px!important;font-size:11px!important}}
+
+
+/* Full-screen Gargantua artwork — /next contains no text or controls. */
+.event-horizon-fullscreen{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 50%,#000 0 13%,#020205 17%,transparent 25%),
+    radial-gradient(ellipse at 50% 50%,#d8a47730 0 23%,transparent 48%),
+    radial-gradient(ellipse at 50% 50%,#08090d 0,#020307 58%,#000 100%)!important;
+}
+.event-horizon-fullscreen::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  top:50%;
+  width:min(145vw,1900px);
+  height:min(48vw,620px);
+  min-height:260px;
+  transform:translate(-50%,-50%) rotate(-17deg);
+  border-radius:50%;
+  background:conic-gradient(from 4deg,
+    transparent 0 7%,
+    #62412f 10%,
+    #c98d5e 13%,
+    #fff0d5 16%,
+    #e5b17b 19%,
+    #8b5b3c 24%,
+    #34251f 31%,
+    transparent 38% 53%,
+    #70513e 61%,
+    #d9ad83 66%,
+    #fff0dc 70%,
+    #b87c52 75%,
+    transparent 83% 100%);
+  filter:blur(8px) brightness(1.25);
+  box-shadow:0 0 80px 22px #b77b5233;
+  animation:eventHorizonOrbit 32s linear infinite;
+}
+.event-horizon-fullscreen::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(40vw,520px);
+  height:min(40vw,520px);
+  min-width:190px;
+  min-height:190px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,
+    #000 0 54%,
+    #010104 58%,
+    #08090e 62%,
+    #e8c79d 63%,
+    #fff0d8 64%,
+    #c78c5e 65%,
+    #4c3428 68%,
+    #090a10 73%,
+    transparent 78%);
+  box-shadow:0 0 28px 8px #e7bc8c77,0 0 95px 28px #b77c5a55,0 0 180px 55px #5d6d9a22;
+}
+@keyframes eventHorizonOrbit{
+  from{transform:translate(-50%,-50%) rotate(-17deg)}
+  to{transform:translate(-50%,-50%) rotate(343deg)}
+}
+@media(prefers-reduced-motion:reduce){.event-horizon-fullscreen::before{animation:none}}
