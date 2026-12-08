@@ -21,6 +21,8 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const [remaining, setRemaining] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [bubble, setBubble] = useState(initialState?.is_fed ? "Thank you for feeding me! 💗" : "I’m hungry… meow meow! 🥺");
+  const [talkCount, setTalkCount] = useState(0);
   const finishing = useRef(false);
 
   useEffect(() => {
@@ -47,6 +49,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
       setIsFed(true);
       setUnlocked(true);
       setMessage("Purrfect! Moaana is full and happy. Page 4 is now unlocked.");
+      setBubble("Thank you for feeding me! That was yummy! 💗");
     };
     const tick = () => {
       const elapsed = Date.now() - new Date(feedStartedAt).getTime();
@@ -84,11 +87,22 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
     setFeedStartedAt(started);
     setRemaining(MEAL_DURATION);
     setMessage("Moaana is enjoying her meal. Stay with her until the bowl is empty!");
+    setBubble("Nom nom… yummy food! 😽");
   }
 
   const eating = Boolean(feedStartedAt) && !isFed;
   const progress = isFed ? 100 : eating ? Math.min(100, ((MEAL_DURATION - remaining) / MEAL_DURATION) * 100) : 0;
   const seconds = Math.ceil(remaining / 1000);
+
+  function talkToMoaana() {
+    const lines = isFed
+      ? ["Thank you for taking care of me! 💗", "I’m so happy now. Prrrr… 😻", "Can we play a little more? ✨"]
+      : eating
+        ? ["Nom nom nom… this is yummy! 😽", "Just a little more…", "I love my food! 💕"]
+        : ["I’m hungry… meow meow! 🥺", "Can I have some food, please?", "Meee-ow! My tummy is empty!"];
+    setBubble(lines[talkCount % lines.length]);
+    setTalkCount((n) => n + 1);
+  }
 
   return (
     <main className="moaana-page">
@@ -111,6 +125,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
             <div className="moaana-window-glow" />
             <div className="moaana-spark spark-a">✦</div><div className="moaana-spark spark-b">✧</div><div className="moaana-spark spark-c">·</div>
             <div className={`moaana-cat-wrap ${eating ? "is-eating" : ""} ${isFed ? "is-happy" : ""}`}>
+              <div className="moaana-speech-bubble" aria-live="polite">{bubble}</div>
               <Image src="/moaana.webp" unoptimized alt="Moaana, a fluffy orange Persian cat" width={380} height={395} priority className="moaana-cat" />
               {isFed && <span className="moaana-heart heart-one">♥</span>}
               {isFed && <span className="moaana-heart heart-two">♥</span>}
@@ -131,6 +146,7 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
 
             {eating && <div className="meal-timer"><div className="bowl-icon">🥣</div><div><small>MEAL TIME</small><strong>{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</strong></div><div className="meal-orbit">✦</div></div>}
             {!isFed && !eating && <button className="feed-button" onClick={startFeeding} disabled={busy}>{busy ? "PREPARING HER MEAL…" : "🥣  GIVE MOAANA FOOD"} <span>→</span></button>}
+            <button className="talk-button" onClick={talkToMoaana}>💬  TALK TO MOAANA</button>
             {eating && <div className="feeding-hint"><span className="feeding-dots">•••</span> A happy little meal in progress</div>}
             {isFed && <div className="unlocked-message"><span>✦</span><div><strong>PAGE 04 UNLOCKED</strong><small>Moaana is full. Your journey can continue.</small></div></div>}
             {message && <p className="moaana-message" role="status">{message}</p>}
