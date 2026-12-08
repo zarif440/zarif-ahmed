@@ -321,3 +321,74 @@ body{position:relative;isolation:isolate;background:
 .future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{position:relative;z-index:1}
 @media(max-width:720px){.global-blackhole{width:150vw;height:150vw;min-width:520px;min-height:520px;left:55%;top:42%;opacity:.8}.blackhole-hint{right:12px;bottom:12px;font-size:7px}.world-hero-coordinate{min-width:0;padding:10px;font-size:8px}.world-hero-coordinate strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.blackhole-disk,.blackhole-photon-ring,.blackhole-lensing,.cosmic-nebula{animation:none}}
+
+
+/* 2026 compact cinematic layout + supplied Interstellar-style palette */
+.global-starfield{
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(255,226,190,.9) 0%,rgba(255,213,169,.72) 1.2%,rgba(211,143,86,.38) 4%,transparent 17%),
+    radial-gradient(ellipse at 77% 48%,transparent 0 12%,rgba(255,238,218,.92) 13%,rgba(235,185,137,.72) 15%,rgba(122,76,48,.45) 20%,transparent 36%),
+    linear-gradient(112deg,#020203 0%,#100d0d 50%,#050609 100%) !important;
+}
+.global-blackhole{left:77%!important;top:48%!important;width:min(108vw,1220px)!important;height:min(108vw,1220px)!important;min-width:520px!important;min-height:520px!important;opacity:.96!important}
+.blackhole-disk-back{background:conic-gradient(from 5deg,transparent 0 8%,#704c37 11%,#fff0d9 16%,#eab77e 20%,#9a6745 24%,#39251d 31%,transparent 38% 53%,#a77a58 62%,#fff0d8 69%,#9a6540 74%,transparent 82% 100%)!important;filter:blur(8px) brightness(1.3)!important}
+.blackhole-disk-front{background:conic-gradient(from 190deg,transparent 0 7%,#a77a58 12%,#fff5e7 18%,#e9b47a 23%,#6f4931 31%,transparent 38% 58%,#d8b08a 65%,#fff0d8 72%,#8d5b39 79%,transparent 88% 100%)!important;filter:blur(3px) brightness(1.55)!important}
+.blackhole-photon-ring{border-color:#fff0d8cc!important;box-shadow:0 0 9px 2px #fff0d8,0 0 28px 8px #e6b37b99,0 0 70px 18px #bd805a66!important}
+.blackhole-lensing{border-color:#e8c9a455!important;box-shadow:0 0 35px #e6c7a044,inset 0 0 35px #d8b58d22!important}
+.cosmic-nebula-a{background:radial-gradient(ellipse,#6b493966,transparent 70%)!important}
+.cosmic-nebula-b{background:radial-gradient(ellipse,#6b493955,transparent 70%)!important}
+.global-bg-zoomed .global-blackhole{transform:translate3d(calc(-50% + var(--pointer-x,0)*-17px),calc(-50% + var(--pointer-y,0)*-13px),0) scale(1.34)!important;filter:drop-shadow(0 0 100px #f0c18b66)!important}
+.global-bg-zoomed .global-starfield{background-size:110% 110%!important}
+.blackhole-hint{color:#d9c0a188!important}
+.video-library-top{height:54px!important}
+.video-library-back{color:#e7d5c4;font:10px 'DM Mono';letter-spacing:.13em}
+.video-library-content{max-width:980px!important;padding:18px 0 8px!important}
+.video-library-heading{display:none!important}
+.video-library-panel{max-width:900px;margin:0 auto;padding:16px!important}
+.video-library-player{min-height:0!important;height:min(62vh,560px)!important}
+.video-library-player video{min-height:0!important;max-height:62vh!important;width:100%;height:100%;object-fit:contain}
+.video-library-empty{min-height:220px!important}
+.video-library-actions{margin-top:12px!important}
+.video-library-message{margin-top:8px!important}
+.video-library-footer{padding:12px 0!important}
+.capsule-home .archive-top{height:56px!important}
+.capsule-hero{padding:18px 0 10px!important}
+.capsule-hero .floating-orbs{display:none!important}
+.capsule-hero h1{margin:8px 0!important}
+.capsule-hero p{margin:0!important}
+.capsule-home .universe-nav{margin:10px 0 14px!important}
+.capsule-create{margin-top:0!important}
+.capsule-collection{margin-top:20px!important}
+.world-page{padding-top:12px!important}
+.world-header{padding:5px 0 12px!important}
+.world-hero{padding:12px 0 12px!important;gap:14px!important}
+.world-hero h1{font-size:clamp(36px,5vw,58px)!important;margin:7px 0!important}
+.world-hero p{display:none!important}
+.world-3d-panel{margin:10px auto!important;padding:16px!important}
+.world-stage{height:230px!important;margin-top:12px!important}
+.world-platform{transform:scale(.82)}
+.world-monitor,.world-news{display:none!important}
+.future-welcome{padding-top:24px!important;padding-bottom:16px!important}
+.future-welcome p{display:none!important}
+.future-stats{margin:10px 0 20px!important}
+.future-stats article small{display:none!important}
+.future-section-head{margin-bottom:12px!important}
+.future-spaces{gap:12px!important}
+.zarif-profile-panel{margin:20px 0!important}
+.future-lower-grid{margin-top:18px!important}
+@media(max-width:700px){
+  .global-blackhole{left:78%!important;top:47%!important;width:155vw!important;height:155vw!important;min-width:0!important;min-height:0!important}
+  .video-library-top{height:48px!important}
+  .video-library-page{padding:0 12px!important}
+  .video-library-content{padding-top:12px!important}
+  .video-library-panel{padding:10px!important}
+  .video-library-player{height:48vh!important;min-height:190px!important}
+  .video-library-player video{max-height:48vh!important}
+  .capsule-hero{padding:12px 0 8px!important}
+  .capsule-home .universe-nav{gap:8px!important;overflow-x:auto}
+  .world-page{padding:10px 12px!important}
+  .world-hero{padding:10px 0!important}
+  .world-hero-coordinate{display:none!important}
+  .world-stage{height:205px!important}
+  .future-welcome{padding-top:14px!important}
+}
