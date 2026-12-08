@@ -9,45 +9,37 @@ export default async function Home() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const { data } = await supabase.from("personal_entries").select("*").eq("user_id", user.id).eq("kind", "memory").order("created_at", { ascending: false }).limit(100);
+  const { data: profileEntry } = await supabase.from("personal_entries").select("body").eq("user_id", user.id).eq("kind", "profile").order("created_at", {ascending:false}).limit(1).maybeSingle();
+  let profile: Record<string,string> = {};
+  try { profile = profileEntry?.body ? JSON.parse(profileEntry.body) : {}; } catch {}
   const memories = data || [];
-  const latest = memories[0];
   return (
     <main className="future-dashboard">
       <aside className="future-sidebar">
         <Link href="/" className="future-logo"><span>✦</span><div>ZARIF<small>PERSONAL UNIVERSE</small></div></Link>
         <div className="future-side-label">YOUR SPACE</div>
-        <nav>
-          <Link className="future-active" href="/"><b>◫</b> Overview <small>01</small></Link>
-          <Link href="/capsule"><b>◈</b> Time Capsule <small>02</small></Link>
-          <Link href="/moaana"><b>♡</b> Moaana <small>03</small></Link>
-        </nav>
+        <nav><Link className="future-active" href="/"><b>◫</b> Overview <small>01</small></Link><Link href="/capsule"><b>◈</b> Time Capsule <small>02</small></Link><Link href="/moaana"><b>♡</b> Moaana <small>03</small></Link><Link href="/next"><b>✧</b> 3D World <small>04</small></Link></nav>
         <div className="future-side-bottom"><i /> PRIVATE SESSION <small>Only you can access this universe</small><form action={signOut}><button>Sign out ↗</button></form></div>
       </aside>
       <section className="future-main">
         <header className="future-topbar"><div><span className="future-live-dot" /> PERSONAL SYSTEM <span className="future-top-sep">/</span> OVERVIEW</div><div className="future-user"><span>ZA</span><div>YOUR UNIVERSE<small>MEMBER SPACE</small></div></div></header>
         <div className="future-welcome"><div><div className="future-kicker">✧ YOUR DIGITAL WORLD · 2026</div><h1>Make space for<br/><em>what matters.</em></h1><p>A living space for your memories, future messages and little adventures.</p></div><div className="future-orbit"><div className="future-orbit-core">✦</div><i/><b/><small>YOUR WORLD</small></div></div>
-        <div className="future-stats">
-          <article><span>MEMORIES STORED</span><strong>{String(memories.length).padStart(2,"0")}</strong><small>Moments in your archive</small></article>
-          <article><span>TIME CAPSULE</span><strong>02</strong><small>Space to write to the future</small></article>
-          <article><span>COMPANION</span><strong>♡</strong><small>Moaana is waiting for you</small></article>
-          <article><span>YOUR STATUS</span><strong className="future-online">ONLINE</strong><small>Private universe active</small></article>
-        </div>
-        <div className="future-section-head"><div><span className="future-kicker">EXPLORE YOUR WORLD</span><h2>Choose your next space.</h2></div><span className="future-index">01 — 03 / SPACES</span></div>
-        <div className="future-spaces">
-          <Link href="/capsule" className="future-space future-capsule"><div className="future-space-art"><span>◈</span><i/><b/></div><div className="future-space-copy"><small>SPACE 02 · TIME</small><h3>Digital Time Capsule</h3><p>Leave a message for the future version of you.</p><strong>OPEN SPACE <span>↗</span></strong></div></Link>
-          <Link href="/moaana" className="future-space future-moaana"><div className="future-space-art"><span>♡</span><i/><b/></div><div className="future-space-copy"><small>SPACE 03 · COMPANION</small><h3>Moaana's World</h3><p>Visit your fluffy companion, talk and take care of her.</p><strong>MEET MOAANA <span>↗</span></strong></div></Link>
-        </div>
-        <div className="future-lower-grid">
-          <section className="future-create" id="add-memory"><div className="future-section-head"><div><span className="future-kicker">CAPTURE A MOMENT</span><h2>Add to your archive.</h2></div><span className="future-mini-icon">＋</span></div>
-            <form action={createEntry} className="future-memory-form"><input type="hidden" name="kind" value="memory"/><input name="title" maxLength={140} placeholder="Give this memory a title…" required/><textarea name="body" rows={3} placeholder="Write a few words about this moment…"/><button>SAVE MEMORY <span>↗</span></button></form>
-            <MemoryUploader userId={user.id}/>
-          </section>
-          <section className="future-recent"><div className="future-section-head"><div><span className="future-kicker">YOUR TIMELINE</span><h2>Recently remembered.</h2></div><span className="future-index">{memories.length} TOTAL</span></div>
-            {memories.length === 0 ? <div className="future-empty"><span>✧</span><p>Your timeline is waiting for its first moment.</p></div> : <div className="future-memory-list">{memories.slice(0,4).map(m=><article key={m.id}><span>{m.event_date || new Date(m.created_at).toLocaleDateString()}</span><div><h3>{m.title}</h3><p>{m.body || "A moment saved in your universe."}</p></div><form action={deleteEntry}><input type="hidden" name="id" value={m.id}/><button aria-label="Delete memory">×</button></form></article>)}</div>}
-            {memories.length > 0 && <PhotoGallery paths={memories.filter(m=>m.media_path).map(m=>({path:m.media_path as string,title:m.title}))}/>}
-          </section>
-        </div>
-        <footer className="future-footer">ZARIF PERSONAL UNIVERSE <span>✦</span> A WORK IN PROGRESS — YOUR STORY KEEPS EVOLVING</footer>
+        <div className="future-stats"><article><span>MEMORIES STORED</span><strong>{String(memories.length).padStart(2,"0")}</strong><small>Moments in your archive</small></article><article><span>TIME CAPSULE</span><strong>02</strong><small>Space to write to the future</small></article><article><span>COMPANION</span><strong>♡</strong><small>Moaana is waiting for you</small></article><article><span>YOUR STATUS</span><strong className="future-online">ONLINE</strong><small>Private universe active</small></article></div>
+        <div className="future-section-head"><div><span className="future-kicker">EXPLORE YOUR WORLD</span><h2>Choose your next space.</h2></div><span className="future-index">01 — 04 / SPACES</span></div>
+        <div className="future-spaces"><Link href="/capsule" className="future-space future-capsule"><div className="future-space-art"><span>◈</span><i/><b/></div><div className="future-space-copy"><small>SPACE 02 · TIME</small><h3>Digital Time Capsule</h3><p>Leave a message for the future version of you.</p><strong>OPEN SPACE <span>↗</span></strong></div></Link><Link href="/moaana" className="future-space future-moaana"><div className="future-space-art"><span>♡</span><i/><b/></div><div className="future-space-copy"><small>SPACE 03 · COMPANION</small><h3>Moaana's World</h3><p>Visit your fluffy companion and take care of her.</p><strong>MEET MOAANA <span>↗</span></strong></div></Link></div>
+        <section className="zarif-profile-panel"><div className="future-section-head"><div><span className="future-kicker">PERSONAL DETAILS</span><h2>About me.</h2></div><span className="future-mini-icon">✧</span></div>
+          <form action={createEntry} className="zarif-profile-form"><input type="hidden" name="kind" value="profile"/><input type="hidden" name="title" value="My personal information"/><p>Your details stay private in your account. Fill in or update them anytime.</p>
+            <label>Current class / grade<input name="class_name" defaultValue={profile.class_name||""} placeholder="e.g. SSC Candidate / Class 10"/></label>
+            <label>Birthday<input name="birthday" type="date" defaultValue={profile.birthday||""}/></label>
+            <label>Birthplace<input name="birth_place" defaultValue={profile.birth_place||""} placeholder="City / District / Country"/></label>
+            <label>College completion year<input name="college_end" type="number" min="2026" max="2045" defaultValue={profile.college_end||""} placeholder="Year"/></label>
+            <label>University completion year<input name="university_end" type="number" min="2026" max="2050" defaultValue={profile.university_end||""} placeholder="Year"/></label>
+            <button name="profile_json" value="1">SAVE MY INFORMATION ↗</button>
+          </form>
+        </section>
+        <div className="future-lower-grid"><section className="future-create" id="add-memory"><div className="future-section-head"><div><span className="future-kicker">CAPTURE A MOMENT</span><h2>Add to your archive.</h2></div><span className="future-mini-icon">＋</span></div><form action={createEntry} className="future-memory-form"><input type="hidden" name="kind" value="memory"/><input name="title" maxLength={140} placeholder="Give this memory a title…" required/><textarea name="body" rows={3} placeholder="Write a few words about this moment…"/><button>SAVE MEMORY <span>↗</span></button></form><MemoryUploader userId={user.id}/></section>
+        <section className="future-recent"><div className="future-section-head"><div><span className="future-kicker">YOUR TIMELINE</span><h2>Recently remembered.</h2></div><span className="future-index">{memories.length} TOTAL</span></div>{memories.length===0?<div className="future-empty"><span>✧</span><p>Your timeline is waiting for its first moment.</p></div>:<div className="future-memory-list">{memories.slice(0,4).map(m=><article key={m.id}><span>{m.event_date||new Date(m.created_at).toLocaleDateString()}</span><div><h3>{m.title}</h3><p>{m.body||"A moment saved in your universe."}</p></div><form action={deleteEntry}><input type="hidden" name="id" value={m.id}/><button aria-label="Delete memory">×</button></form></article>)}</div>}{memories.length>0&&<PhotoGallery paths={memories.filter(m=>m.media_path).map(m=>({path:m.media_path as string,title:m.title}))}/>}</section></div>
+        <footer className="future-footer">ZARIF PERSONAL UNIVERSE <span>✦</span> YOUR STORY KEEPS EVOLVING</footer>
       </section>
     </main>
   );
