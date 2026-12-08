@@ -5,6 +5,8 @@ import { useEffect } from "react";
 export default function Starfield() {
   useEffect(() => {
     const root = document.documentElement;
+    const toggleZoom = () => root.classList.toggle("global-bg-zoomed");
+    document.addEventListener("dblclick", toggleZoom);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
     const move = (event: PointerEvent) => {
@@ -22,17 +24,18 @@ export default function Starfield() {
     window.addEventListener("blur", reset);
     reduceMotion.addEventListener?.("change", reset);
     return () => {
+      document.removeEventListener("dblclick", toggleZoom);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("blur", reset);
       reduceMotion.removeEventListener?.("change", reset);
     };
   }, []);
 
-  const toggleZoom = () => document.querySelector(".global-blackhole")?.classList.toggle("is-zoomed");
+
   return <div className="global-starfield" aria-hidden="true">
     <div className="cosmic-nebula cosmic-nebula-a" />
     <div className="cosmic-nebula cosmic-nebula-b" />
-    <div className="global-blackhole" onDoubleClick={toggleZoom}>
+    <div className="global-blackhole">
       <div className="blackhole-lensing"><i /><b /></div>
       <div className="blackhole-disk blackhole-disk-back" />
       <div className="blackhole-shadow" />
