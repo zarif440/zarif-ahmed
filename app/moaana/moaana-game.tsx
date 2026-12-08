@@ -22,7 +22,16 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [bubble, setBubble] = useState(initialState?.is_fed ? "Thank you for feeding me! 💗" : "I’m hungry… meow meow! 🥺");
-  const [talkCount, setTalkCount] = useState(0);\n  const [sleeping, setSleeping] = useState(false);\n  const [lastAction, setLastAction] = useState(Date.now());\n\n  useEffect(() => {\n    const timer = window.setInterval(() => {\n      if (!(feedStartedAt && !isFed) && !isFed && Date.now() - lastAction > 30000) setSleeping(true);\n    }, 1000);\n    return () => window.clearInterval(timer);\n  }, [feedStartedAt, isFed, lastAction]);
+  const [talkCount, setTalkCount] = useState(0);
+  const [sleeping, setSleeping] = useState(false);
+  const [lastAction, setLastAction] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!(feedStartedAt && !isFed) && !isFed && Date.now() - lastAction > 30000) setSleeping(true);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [feedStartedAt, isFed, lastAction]);
   const finishing = useRef(false);
 
   function playMeow() {
