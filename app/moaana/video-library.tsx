@@ -28,7 +28,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
       });
       if (!active) return;
       if (error) {
-        setMessage("ভিডিও লোড করা যায়নি। আবার পেজে ঢুকে চেষ্টা করো।");
+        setMessage("Could not load videos. Refresh the page and try again.");
         setLoading(false);
         return;
       }
