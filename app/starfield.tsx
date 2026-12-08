@@ -18,16 +18,18 @@ export default function Starfield() {
       root.style.setProperty("--pointer-x", "0");
       root.style.setProperty("--pointer-y", "0");
     };
+    const toggleZoom = () => root.classList.toggle("global-bg-zoomed");
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("blur", reset);
+    document.addEventListener("dblclick", toggleZoom);
     reduceMotion.addEventListener?.("change", reset);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("blur", reset);
+      document.removeEventListener("dblclick", toggleZoom);
       reduceMotion.removeEventListener?.("change", reset);
     };
   }, []);
-
 
   return <div className="global-starfield" aria-hidden="true" />;
 }
