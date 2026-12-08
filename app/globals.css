@@ -392,3 +392,11 @@ body{position:relative;isolation:isolate;background:
   .world-stage{height:205px!important}
   .future-welcome{padding-top:14px!important}
 }
+
+
+.future-spaces{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.future-space{min-width:0}
+.future-world .future-space-art{background:radial-gradient(circle,#f2c58d35,transparent 68%)}
+.future-world .future-space-art>span{color:#f2c58d}
+@media(max-width:900px){.future-spaces{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.future-spaces{grid-template-columns:1fr!important}.future-space{display:grid;grid-template-columns:82px 1fr;align-items:center}.future-space-art{min-height:100px}.future-space-copy{padding:12px}}
