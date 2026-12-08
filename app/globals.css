@@ -291,7 +291,7 @@ body{position:relative;isolation:isolate;background:
 
 
 /* INTERSTELLAR-INSPIRED GLOBAL BLACK HOLE — atmospheric background */
-.global-starfield{z-index:0;isolation:isolate;background:
+.global-starfield{position:fixed;inset:0;z-index:0;overflow:hidden;isolation:isolate;background:
  radial-gradient(ellipse at 50% 50%,#10172a 0%,#080d19 46%,#040710 100%);pointer-events:none}
 .global-starfield:before,.global-starfield:after{z-index:0}
 .global-blackhole{position:absolute;z-index:1;left:50%;top:48%;width:min(94vw,1120px);height:min(94vw,1120px);min-width:600px;min-height:600px;transform:translate3d(calc(-50% + var(--pointer-x,0)*-17px),calc(-50% + var(--pointer-y,0)*-13px),0) scale(1);transform-origin:center;transition:transform 1.1s cubic-bezier(.2,.75,.2,1),filter 1s;filter:drop-shadow(0 0 70px #7c8fca2b);pointer-events:auto;cursor:zoom-in;will-change:transform}
@@ -317,7 +317,7 @@ body{position:relative;isolation:isolate;background:
 .world-hero-coordinate{min-width:210px;padding:20px 22px;border-left:1px solid #d8d7ff44;color:#aeb7d0;font:10px 'DM Mono';letter-spacing:.16em;line-height:2}
 .world-hero-coordinate strong{display:block;color:#f0e6d2;font-size:20px;letter-spacing:.08em}
 .world-hero-coordinate small{font-size:8px;color:#9c9bb7}
-.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{background-color:transparent!important}
+.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{background:transparent!important}
 .future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{position:relative;z-index:1}
 @media(max-width:720px){.global-blackhole{width:150vw;height:150vw;min-width:520px;min-height:520px;left:55%;top:42%;opacity:.8}.blackhole-hint{right:12px;bottom:12px;font-size:7px}.world-hero-coordinate{min-width:0;padding:10px;font-size:8px}.world-hero-coordinate strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.blackhole-disk,.blackhole-photon-ring,.blackhole-lensing,.cosmic-nebula{animation:none}}
