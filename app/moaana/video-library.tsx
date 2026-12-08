@@ -45,7 +45,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
       const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24);
       if (!active) return;
       if (signError || !signed?.signedUrl) {
-        setMessage("ভিডিওর লিংক তৈরি করা যায়নি। আবার চেষ্টা করো।");
+        setMessage("Could not create the video link. Please try again.");
       } else {
         window.localStorage.setItem(lastClipKey, selected.name);
         setClip({ path, name: selected.name, url: signed.signedUrl });
@@ -63,7 +63,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     const attempt = player.play();
     if (attempt) {
       attempt.then(() => setMessage("")).catch(() => {
-        setMessage("শব্দসহ ভিডিও চালাতে Play চাপো। কিছু ব্রাউজার নিজে থেকে শব্দ চালাতে দেয় না।");
+        setMessage("Press Play to hear audio. Some browsers block autoplay with sound.");
       });
     }
   }, [clip]);
@@ -75,16 +75,16 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     const extensionOk = /\.(mp4|webm|mov)$/i.test(file.name);
     const mimeOk = ["video/mp4", "video/webm", "video/quicktime"].includes(file.type);
     if (!extensionOk || (file.type && !mimeOk)) {
-      setMessage("শুধু MP4, WebM অথবা MOV ভিডিও আপলোড করা যাবে।");
+      setMessage("Only MP4, WebM, or MOV videos are supported.");
       return;
     }
     if (file.size > MAX_SIZE) {
-      setMessage("ভিডিওর সাইজ ৫০ MB-এর মধ্যে রাখো।");
+      setMessage("Please keep videos under 50 MB.");
       return;
     }
 
     setUploading(true);
-    setMessage("ভিডিও আপলোড হচ্ছে…");
+    setMessage("Uploading video…");
     const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-90) || "video.mp4";
     const path = userId + "/" + Date.now() + "-" + safeName;
     const contentType = file.type || (safeName.toLowerCase().endsWith(".webm") ? "video/webm" : safeName.toLowerCase().endsWith(".mov") ? "video/quicktime" : "video/mp4");
@@ -95,42 +95,42 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     });
     if (uploadError) {
       setUploading(false);
-      setMessage("আপলোড হয়নি: " + uploadError.message);
+      setMessage("Upload failed: " + uploadError.message);
       return;
     }
     const { data: signed, error: signError } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24);
     setUploading(false);
     if (signError || !signed?.signedUrl) {
-      setMessage("ভিডিও আপলোড হয়েছে, কিন্তু চালানোর লিংক তৈরি হয়নি। পেজটি আবার খোলো।");
+      setMessage("Video uploaded, but its playback link could not be created. Refresh the page.");
       return;
     }
     window.localStorage.setItem(lastClipKey, path.slice(userId.length + 1));
     setClip({ path, name: safeName, url: signed.signedUrl });
-    setMessage("নতুন ভিডিও যোগ হয়েছে।");
+    setMessage("Video added.");
   }
 
   return (
     <main className="video-library-page">
       <header className="video-library-top">
         <a href="/" className="video-library-brand"><span>✦</span> ZARIF / PERSONAL UNIVERSE</a>
-        <span>PAGE 03 <b>—</b> VIDEO LIBRARY</span>
+        <a className="video-library-back" href="/">← BACK / HOME</a>
       </header>
 
       <section className="video-library-content">
         <div className="video-library-heading">
           <div className="video-library-eyebrow">YOUR PRIVATE COLLECTION</div>
           <h1>A new <em>video.</em></h1>
-          <p>তোমার আপলোড করা ভিডিওগুলো থেকে প্রতিবার নতুন একটি ভিডিও দেখানো হবে।</p>
+          
         </div>
 
         <section className="video-library-panel">
           <div className="video-library-panel-head">
-            <div><span className="video-library-eyebrow">NOW PLAYING</span><h2>তোমার ভিডিও</h2></div>
+            <div><span className="video-library-eyebrow">NOW PLAYING</span><h2>Your video</h2></div>
             <span className="video-library-live">✦ PRIVATE</span>
           </div>
           <div className="video-library-player">
             {loading ? (
-              <div className="video-library-empty"><span>◌</span><strong>ভিডিও খোঁজা হচ্ছে…</strong></div>
+              <div className="video-library-empty"><span>◌</span><strong>Loading video…</strong></div>
             ) : clip ? (
               <video
                 key={clip.path}
@@ -144,7 +144,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
                 onError={() => setMessage("এই ভিডিওটি চালানো যাচ্ছে না। MP4 বা WebM ফরম্যাট ব্যবহার করো।")}
               />
             ) : (
-              <div className="video-library-empty"><span>▶</span><strong>এখনো কোনো ভিডিও যোগ করা হয়নি</strong><small>নিচের Add Video বোতামে চাপ দিয়ে প্রথম ভিডিওটি দাও।</small></div>
+              <div className="video-library-empty"><span>▶</span><strong>No videos added yet</strong><small>Select Add Video to upload your first clip.</small></div>
             )}
           </div>
           {message && <p className="video-library-message" role="status">{message}</p>}
@@ -157,12 +157,12 @@ export default function VideoLibrary({ userId }: { userId: string }) {
               hidden
             />
             <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading}>
-              {uploading ? "ভিডিও আপলোড হচ্ছে…" : "＋  Add Video"}
+              {uploading ? "UPLOADING…" : "＋  ADD VIDEO"}
             </button>
-            <small>MP4 · WebM · MOV · সর্বোচ্চ ৫০ MB</small>
+            <small>MP4 · WEBM · MOV · MAX 50 MB</small>
           </div>
         </section>
-        <footer className="video-library-footer"><a href="/">← নিজের ইউনিভার্সনে ফিরে যাও</a><span>YOUR VIDEOS · YOUR SPACE</span></footer>
+        <footer className="video-library-footer"><a href="/">← BACK TO HOME</a><span>YOUR VIDEOS · YOUR SPACE</span></footer>
       </section>
     </main>
   );
