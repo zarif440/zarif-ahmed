@@ -49,3 +49,10 @@
 .capsule-date{display:grid;gap:7px;color:#9dabc0;font:9px 'DM Mono';letter-spacing:.12em}.capsule-date input{max-width:280px;color:#edf3f7}
 .capsule-note{color:#8d9caf;font-size:10px;line-height:1.6}.capsule-panels{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}.capsule-panels h3{font:600 17px Manrope;margin:0 0 15px}.capsule-item{padding:13px 0;border-top:1px solid #ffffff18}.capsule-item strong{color:#eee8fb;font:600 13px Manrope}.capsule-item.sealed{opacity:.8}
 @media(max-width:650px){.archive-hero,.capsule-hero{padding:48px 0 35px}.archive-cards,.capsule-panels{grid-template-columns:1fr}.floating-orbs{left:20%;opacity:.55}.universe-nav a{font-size:8px;padding:10px}.archive-top{height:65px}}
+
+/* Moaana speech bubble + talk interaction */
+.moaana-speech-bubble{position:absolute;z-index:6;left:50%;top:-35px;transform:translateX(-50%);width:max-content;max-width:min(300px,78vw);padding:13px 18px;border:1px solid #ffe0c2;border-radius:20px;background:linear-gradient(145deg,#fff8ef,#f4dfca);color:#4b2d20;font:700 13px/1.45 Manrope;text-align:center;box-shadow:0 10px 35px #0008,0 0 25px #ffc18c55;animation:bubblePop .45s cubic-bezier(.2,.8,.2,1) both}
+.moaana-speech-bubble:after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;background:#f4dfca;border-right:1px solid #ffe0c2;border-bottom:1px solid #ffe0c2;transform:translateX(-50%) rotate(45deg)}
+@keyframes bubblePop{from{opacity:0;translate:0 9px;scale:.85}to{opacity:1;translate:0 0;scale:1}}
+.talk-button{align-self:stretch;margin:0 0 12px;padding:12px;border:1px solid #bd9a7b66;border-radius:10px;background:#f2c18d12;color:#f4c89f;font:700 9px 'DM Mono';letter-spacing:.1em;cursor:pointer;transition:background .2s,transform .2s}
+.talk-button:hover{background:#f2c18d25;transform:translateY(-1px)}
