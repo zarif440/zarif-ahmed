@@ -131,6 +131,12 @@ export default function MoaanaGame({ userId, initialState }: { userId: string; i
   const progress = isFed ? 100 : eating ? Math.min(100, ((MEAL_DURATION - remaining) / MEAL_DURATION) * 100) : 0;
   const seconds = Math.ceil(remaining / 1000);
 
+  function wakeMoaana() {
+    setSleeping(false);
+    setLastAction(Date.now());
+    setBubble(isFed ? "I’m awake! Let’s play. 💗" : "I’m awake… is it snack time? 🥺");
+  }
+
   function talkToMoaana() {
     playMeow();
     const lines = isFed
