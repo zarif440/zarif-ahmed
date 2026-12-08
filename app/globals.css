@@ -495,3 +495,50 @@ body{position:relative;isolation:isolate;background:
   to{transform:translate(-50%,-50%) rotate(343deg)}
 }
 @media(prefers-reduced-motion:reduce){.event-horizon-fullscreen::before{animation:none}}
+
+
+/* Restore the warm, cinematic Gargantua-inspired global backdrop. */
+.global-starfield{
+  background:
+    radial-gradient(ellipse at 50% 50%,#000 0 12%,#050507 17%,transparent 27%),
+    radial-gradient(ellipse at 50% 50%,#bd805a24 0 22%,transparent 52%),
+    radial-gradient(ellipse at 50% 50%,#151018 0,#07080d 55%,#020307 100%)!important;
+  transition:filter .8s ease,background-size .8s ease;
+}
+.global-starfield::before{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:50%;top:50%;
+  width:min(145vw,1900px);
+  height:min(48vw,620px);
+  min-height:260px;
+  transform:translate3d(calc(-50% + var(--pointer-x,0)*-10px),calc(-50% + var(--pointer-y,0)*-7px),0) rotate(-17deg);
+  border-radius:50%;
+  background:conic-gradient(from 5deg,transparent 0 8%,#704c37 11%,#fff0d9 16%,#eab77e 20%,#9a6745 24%,#39251d 31%,transparent 38% 53%,#a77a58 62%,#fff0d8 69%,#9a6540 74%,transparent 82% 100%);
+  filter:blur(8px) brightness(1.25);
+  box-shadow:0 0 75px 24px #bd805a33;
+  animation:gargantuaDrift 36s linear infinite;
+  pointer-events:none;
+}
+.global-starfield::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:50%;top:50%;
+  width:min(40vw,520px);height:min(40vw,520px);
+  min-width:190px;min-height:190px;
+  transform:translate3d(calc(-50% + var(--pointer-x,0)*-4px),calc(-50% + var(--pointer-y,0)*-3px),0);
+  border-radius:50%;
+  background:radial-gradient(circle,#000 0 55%,#030307 59%,#101017 62%,#fff0d8 63%,#e5b17b 64%,#a46d48 66%,#1b1515 70%,transparent 77%);
+  box-shadow:0 0 28px 8px #e7bc8c77,0 0 95px 28px #b77c5a55,0 0 180px 55px #5d6d9a22;
+  pointer-events:none;
+}
+.global-bg-zoomed .global-starfield{filter:brightness(1.18) saturate(1.12)}
+.global-bg-zoomed .global-starfield::before{transform:translate3d(calc(-50% + var(--pointer-x,0)*-18px),calc(-50% + var(--pointer-y,0)*-13px),0) rotate(-17deg) scale(1.35)}
+.global-bg-zoomed .global-starfield::after{transform:translate3d(calc(-50% + var(--pointer-x,0)*-8px),calc(-50% + var(--pointer-y,0)*-6px),0) scale(1.35)}
+@keyframes gargantuaDrift{from{rotate:0deg}to{rotate:360deg}}
+@media(max-width:700px){
+ .global-starfield::before{width:180vw;height:62vw;min-height:210px}
+ .global-starfield::after{width:65vw;height:65vw;min-width:170px;min-height:170px}
+}
