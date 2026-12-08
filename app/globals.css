@@ -288,3 +288,36 @@ body{position:relative;isolation:isolate;background:
 .future-videos .future-space-art{background:radial-gradient(circle,#a99aff38,transparent 68%)}
 .future-videos .future-space-art>span{color:#c7baff}
 @media(max-width:650px){.video-library-page{padding:0 15px}.video-library-top{height:58px;font-size:8px}.video-library-content{padding-top:35px}.video-library-heading p{font-size:11px}.video-library-panel{padding:12px}.video-library-player{min-height:200px}.video-library-player video{min-height:190px}.video-library-actions{align-items:flex-start;flex-direction:column}.video-library-footer{font-size:8px}}
+
+
+/* INTERSTELLAR-INSPIRED GLOBAL BLACK HOLE — atmospheric background */
+.global-starfield{z-index:0;isolation:isolate;background:
+ radial-gradient(ellipse at 50% 50%,#10172a 0%,#080d19 46%,#040710 100%);pointer-events:none}
+.global-starfield:before,.global-starfield:after{z-index:0}
+.global-blackhole{position:absolute;z-index:1;left:50%;top:48%;width:min(94vw,1120px);height:min(94vw,1120px);min-width:600px;min-height:600px;transform:translate3d(calc(-50% + var(--pointer-x,0)*-17px),calc(-50% + var(--pointer-y,0)*-13px),0) scale(1);transform-origin:center;transition:transform 1.1s cubic-bezier(.2,.75,.2,1),filter 1s;filter:drop-shadow(0 0 70px #7c8fca2b);pointer-events:auto;cursor:zoom-in;will-change:transform}
+.global-blackhole.is-zoomed{transform:translate3d(calc(-50% + var(--pointer-x,0)*-17px),calc(-50% + var(--pointer-y,0)*-13px),0) scale(1.34);cursor:zoom-out}
+.blackhole-shadow{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#000 0 61%,#010208 67%,#070a13 72%,transparent 74%);box-shadow:0 0 0 2px #05060a,0 0 28px 12px #000,0 0 90px 35px #000b;z-index:4}
+.blackhole-disk{position:absolute;left:50%;top:50%;width:94%;height:29%;border-radius:50%;transform:translate(-50%,-50%) rotate(-17deg);mix-blend-mode:screen}
+.blackhole-disk-back{z-index:2;height:33%;background:conic-gradient(from 5deg,transparent 0 8%,#5269a2 11%,#d9d5ca 16%,#f5d6a0 20%,#a7a4ca 24%,#334a7d 31%,transparent 38% 53%,#6f87b8 62%,#f6dcb3 69%,#9a9dc8 74%,transparent 82% 100%);filter:blur(9px) brightness(1.22);animation:blackholeOrbit 21s linear infinite}
+.blackhole-disk-front{z-index:5;height:22%;background:conic-gradient(from 190deg,transparent 0 7%,#9eafd4 12%,#fff0c9 18%,#e7b879 23%,#6e83b6 31%,transparent 38% 58%,#b9c7e6 65%,#f3d9ad 72%,#8a9bc8 79%,transparent 88% 100%);filter:blur(3px) brightness(1.55);animation:blackholeOrbit 13s linear infinite reverse}
+.blackhole-photon-ring{position:absolute;z-index:6;left:50%;top:50%;width:39%;height:39%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #f6e3c7aa;box-shadow:0 0 8px 2px #fff1ce,0 0 25px 8px #f2c98b88,0 0 60px 17px #91a8df55;animation:ringPulse 5s ease-in-out infinite}
+.blackhole-lensing{position:absolute;z-index:3;left:50%;top:50%;width:71%;height:71%;transform:translate(-50%,-50%) rotateX(70deg);border-radius:50%;border:1px solid #d8e2ff2b;box-shadow:0 0 35px #b4c8ff26,inset 0 0 35px #d4c8ff1c;animation:lensingSpin 34s linear infinite}
+.blackhole-lensing i,.blackhole-lensing b{position:absolute;inset:8%;border:1px solid #aebce944;border-radius:50%;transform:rotate(56deg) scaleY(.7)}
+.blackhole-lensing b{inset:20%;transform:rotate(-36deg) scaleY(.68);border-color:#e8cfae55}
+.blackhole-glow{position:absolute;z-index:1;inset:14%;border-radius:50%;background:radial-gradient(circle,transparent 30%,#8c9ac01c 48%,#a3b9e51c 54%,transparent 70%);filter:blur(25px);animation:ringPulse 8s ease-in-out infinite reverse}
+.cosmic-nebula{position:absolute;z-index:0;border-radius:50%;filter:blur(90px);pointer-events:none;opacity:.3;mix-blend-mode:screen}
+.cosmic-nebula-a{width:48vw;height:25vw;left:-12vw;top:12%;background:radial-gradient(ellipse,#6b579e66,transparent 70%);animation:nebulaSway 24s ease-in-out infinite alternate}
+.cosmic-nebula-b{width:48vw;height:28vw;right:-14vw;bottom:2%;background:radial-gradient(ellipse,#397c9866,transparent 70%);animation:nebulaSway 29s ease-in-out infinite alternate-reverse}
+.cosmic-grain{position:absolute;z-index:2;inset:0;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.blackhole-hint{position:absolute;z-index:4;right:24px;bottom:22px;color:#9eabc688;font:8px 'DM Mono',monospace;letter-spacing:.18em;pointer-events:none}
+@keyframes blackholeOrbit{to{transform:translate(-50%,-50%) rotate(343deg)}}
+@keyframes ringPulse{0%,100%{opacity:.72;filter:brightness(.9)}50%{opacity:1;filter:brightness(1.4)}}
+@keyframes lensingSpin{to{transform:translate(-50%,-50%) rotateX(70deg) rotate(360deg)}}
+@keyframes nebulaSway{to{transform:translate3d(5vw,-3vh,0) scale(1.16)}}
+.world-hero-coordinate{min-width:210px;padding:20px 22px;border-left:1px solid #d8d7ff44;color:#aeb7d0;font:10px 'DM Mono';letter-spacing:.16em;line-height:2}
+.world-hero-coordinate strong{display:block;color:#f0e6d2;font-size:20px;letter-spacing:.08em}
+.world-hero-coordinate small{font-size:8px;color:#9c9bb7}
+.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{background-color:transparent!important}
+.future-dashboard,.app-shell,.archive-home,.capsule-home,.moaana-page,.next-chapter-page,.login-screen,.video-library-page{position:relative;z-index:1}
+@media(max-width:720px){.global-blackhole{width:150vw;height:150vw;min-width:520px;min-height:520px;left:55%;top:42%;opacity:.8}.blackhole-hint{right:12px;bottom:12px;font-size:7px}.world-hero-coordinate{min-width:0;padding:10px;font-size:8px}.world-hero-coordinate strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.blackhole-disk,.blackhole-photon-ring,.blackhole-lensing,.cosmic-nebula{animation:none}}
