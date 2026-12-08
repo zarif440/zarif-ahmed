@@ -2,7 +2,7 @@ export const revalidate = 1800;
 type Item={title:string;link:string;source:string;category:string;date:string};
 function decode(s:string){return s.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<!\[CDATA\[|\]\]>/g,"").trim();}
 function parse(xml:string,source:string,category:string):Item[]{
- const entries=xml.match(/<item[\\s\\S]*?<\\/item>/gi)||[];
+ const entries=xml.match(/<item[\s\S]*?<\/item>/gi)||[];
  return entries.slice(0,8).map(x=>{const get=(tag:string)=>decode((x.match(new RegExp("<"+tag+"[^>]*>([\\s\\S]*?)<\\/"+tag+">","i"))||[])[1]||"");return {title:get("title"),link:get("link"),source,category,date:get("pubDate")};}).filter(x=>x.title&&x.link);
 }
 export async function GET(){
