@@ -15,6 +15,8 @@ export default function NextWorld(){
  const [gallery,setGallery]=useState<MemoryPhoto[]>([]);
  const [galleryLoading,setGalleryLoading]=useState(true);
  const [deleting,setDeleting]=useState("");
+ const [photoZoomed,setPhotoZoomed]=useState(false);
+ const [photoPointer,setPhotoPointer]=useState({x:0,y:0});
 
  const loadGallery=useCallback(async()=>{
   setGalleryLoading(true);
@@ -71,7 +73,7 @@ export default function NextWorld(){
 
   <section className="world-3d-panel">
    <div className="world-panel-title"><div><small>3D MEMORY FRAME</small><h2>Place a photo in your world.</h2></div><label className="world-upload">{uploading?"UPLOADING…":"＋ ADD PHOTO"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading} onChange={e=>{void upload(e.target.files?.[0]);e.currentTarget.value="";}}/></label></div>
-   <div className="world-stage"><div className="world-platform"><div className="world-photo-frame">{photo?<img src={photo} alt="Your uploaded memory"/>:<div className="world-empty-photo"><span>✧</span><strong>YOUR PHOTO</strong><small>Upload an image to display it here</small></div>}</div><div className="world-stage-ring"/></div><div className="world-stage-caption">FLOATING PHOTO FRAME <span>· 3D DEPTH ANIMATION</span></div></div>
+   <div className="world-stage" onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();setPhotoPointer({x:Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)),y:Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2))});}} onPointerLeave={()=>setPhotoPointer({x:0,y:0})}><div className="world-platform"><div className={`world-photo-frame ${photoZoomed?"is-cursor-zoomed":""}`} style={photoZoomed?{transform:`translate3d(${photoPointer.x*9}px,${photoPointer.y*7}px,0) scale(1.65)`}:undefined} onDoubleClick={e=>{e.stopPropagation();if(photo)setPhotoZoomed(v=>!v);}} title={photo?"Double-click to enlarge / restore":undefined}>{photo?<img src={photo} alt="Your uploaded memory"/>:<div className="world-empty-photo"><span>✧</span><strong>YOUR PHOTO</strong><small>Upload an image to display it here</small></div>}</div><div className="world-stage-ring"/></div><div className="world-stage-caption">{photoZoomed?"DOUBLE-CLICK TO RESTORE":"DOUBLE-CLICK PHOTO TO ENLARGE"} <span>· CURSOR FOLLOW</span></div></div>
    {saved&&<p className="world-feedback" role="status">{saved}</p>}
    <div className="world-gallery-head"><div><small>YOUR PRIVATE STORAGE</small><h3>Saved memories</h3></div><span>{gallery.length} PHOTOS</span></div>
    <div className="world-gallery">{galleryLoading?<p>Loading gallery…</p>:gallery.length?gallery.map(item=><article className="world-gallery-item" key={item.path}><button className="world-gallery-preview" onClick={()=>setPhoto(item.url)} aria-label={"Show "+item.name}><img src={item.url} alt={item.name}/></button><div><span>{item.name.replace(/^world-\d+-/,"")}</span><button onClick={()=>void deletePhoto(item.path)} disabled={deleting===item.path}>{deleting===item.path?"…":"DELETE"}</button></div></article>):<p className="world-gallery-empty">Your uploaded photos will appear here.</p>}</div>
