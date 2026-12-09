@@ -19,6 +19,10 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const supabase = useMemo(() => createClient(), []);
   const lastClipKey = "zarif-video-last-" + userId;
+  const playbackKey = "zarif-video-playback-" + userId;
+  const progressKey = "zarif-video-progress-" + userId;
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
 
   async function loadVideos() {
     setLoading(true);
@@ -46,9 +50,44 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     const player = videoRef.current;
     if (!player || !clips[selected]) return;
     player.muted = false;
-    const attempt = player.play();
-    if (attempt) attempt.catch(() => setMessage("Press Play to hear audio. Browser autoplay may be blocked."));
+    const savedProgress = (() => { try { return JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch { return {}; } })();
+    player.currentTime = Number(savedProgress[clips[selected].path] || 0);
+    const sharedState = localStorage.getItem(playbackKey) || "playing";
+    if (sharedState === "paused") { player.pause(); setIsPlaying(false); }
+    else { const attempt = player.play(); if (attempt) attempt.then(() => setIsPlaying(true)).catch(() => { setIsPlaying(false); setMessage("Press Play to hear audio. Browser autoplay may be blocked."); }); }
+    player.playbackRate = playbackRate;
   }, [selected, clips]);
+
+  function broadcastPlayback(playing: boolean) {
+    localStorage.setItem(playbackKey, playing ? "playing" : "paused");
+    window.dispatchEvent(new CustomEvent("zarif-video-playback", { detail: playing ? "playing" : "paused" }));
+    setIsPlaying(playing);
+  }
+
+  async function togglePlayback() {
+    const player = videoRef.current;
+    if (!player) return;
+    if (player.paused) {
+      try { await player.play(); broadcastPlayback(true); }
+      catch { setMessage("Browser could not start playback. Tap Play again."); }
+    } else { player.pause(); broadcastPlayback(false); }
+  }
+
+  function changeSpeed(value: string) {
+    const rate = Number(value);
+    setPlaybackRate(rate);
+    if (videoRef.current) videoRef.current.playbackRate = rate;
+  }
+
+  function saveVideoProgress() {
+    const player = videoRef.current;
+    const clip = clips[selected];
+    if (!player || !clip) return;
+    let saved: Record<string, number> = {};
+    try { saved = JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch {}
+    saved[clip.path] = player.currentTime;
+    localStorage.setItem(progressKey, JSON.stringify(saved));
+  }
 
   async function addVideo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -104,9 +143,18 @@ export default function VideoLibrary({ userId }: { userId: string }) {
           <div className="video-library-panel-head"><div><span className="video-library-eyebrow">NOW PLAYING</span><h2>{clips[selected]?.name || "Your video"}</h2></div><span className="video-library-live">✦ PRIVATE</span></div>
           <div className="video-library-player">
             {loading ? <div className="video-library-empty"><span>◌</span><strong>Loading videos…</strong></div> :
-              clips[selected] ? <video key={clips[selected].path} ref={videoRef} src={clips[selected].url} controls autoPlay playsInline preload="metadata" controlsList="nodownload" onEnded={playNext} onError={() => setMessage("This video could not be played. Try MP4.")}/> :
+              clips[selected] ? <video key={clips[selected].path} ref={videoRef} src={clips[selected].url} playsInline preload="metadata" onPlay={() => broadcastPlayback(true)} onPause={() => { saveVideoProgress(); broadcastPlayback(false); }} onTimeUpdate={saveVideoProgress} onEnded={playNext} onError={() => setMessage("This video could not be played. Try MP4.")}/> :
               <div className="video-library-empty"><span>▶</span><strong>No videos added yet</strong><small>Select Add Video to upload your first clip.</small></div>}
           </div>
+          {clips[selected] && <div className="video-library-controls">
+            <button type="button" className="video-control-play" onClick={() => void togglePlayback()}>{isPlaying ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
+            <label className="video-speed-control">PLAYBACK SPEED
+              <select value={playbackRate} onChange={event => changeSpeed(event.target.value)}>
+                <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1× NORMAL</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+              </select>
+            </label>
+            <span className={"video-sync-state" + (isPlaying ? " is-playing" : "")}>{isPlaying ? "● PLAYING · SYNCED" : "● PAUSED · SYNCED"}</span>
+          </div>}
           {message && <p className="video-library-message" role="status">{message}</p>}
           <div className="video-library-actions">
             <input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v" onChange={addVideo} hidden/>
