@@ -93,7 +93,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     };
     const pauseAway = () => {
       if (document.hidden) { save(); video.pause(); }
-      else { const attempt = video.play(); if (attempt) attempt.catch(() => setNeedsTap(true)); }
+      else if (localStorage.getItem(playbackKey) !== "paused") { const attempt = video.play(); if (attempt) attempt.catch(() => setNeedsTap(true)); }
     };
     video.addEventListener("timeupdate", save);
     document.addEventListener("visibilitychange", pauseAway);
