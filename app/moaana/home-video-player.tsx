@@ -15,6 +15,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
   const [needsTap, setNeedsTap] = useState(false);
   const progressKey = "zarif-video-progress-" + userId;
   const indexKey = "zarif-video-index-" + userId;
+  const playbackKey = "zarif-video-playback-" + userId;
 
   useEffect(() => {
     let active = true;
@@ -48,9 +49,35 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     const progress = (() => { try { return JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch { return {}; } })();
     video.currentTime = Number(progress[clip.path] || 0);
     localStorage.setItem(indexKey, String(index));
+    const sharedState = localStorage.getItem(playbackKey) || "playing";
+    if (sharedState === "paused") { video.pause(); return; }
     const attempt = video.play();
     if (attempt) attempt.then(() => setNeedsTap(false)).catch(() => setNeedsTap(true));
-  }, [ready, clips, index, progressKey, indexKey]);
+  }, [ready, clips, index, progressKey, indexKey, playbackKey]);
+
+
+  useEffect(() => {
+    const syncPlayback = (state?: string) => {
+      const video = videoRef.current;
+      if (!video) return;
+      const nextState = state || localStorage.getItem(playbackKey) || "playing";
+      if (nextState === "paused") video.pause();
+      else if (nextState === "playing") {
+        const attempt = video.play();
+        if (attempt) attempt.catch(() => setNeedsTap(true));
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === playbackKey) syncPlayback(event.newValue || "playing");
+    };
+    const onShared = (event: Event) => syncPlayback((event as CustomEvent<string>).detail);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("zarif-video-playback", onShared);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("zarif-video-playback", onShared);
+    };
+  }, [playbackKey]);
 
   useEffect(() => {
     const video = videoRef.current;
