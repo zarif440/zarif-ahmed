@@ -8,7 +8,7 @@ export default async function NextPage() {
 
   const { data } = await supabase
     .from("personal_entries")
-    .select("media_path,title")
+    .select("id,media_path,title")
     .eq("user_id", user.id)
     .eq("kind", "memory")
     .not("media_path", "is", null)
@@ -18,7 +18,7 @@ export default async function NextPage() {
   const photos = (data || [])
     .filter((entry) => !!entry.media_path)
     .map((entry) => ({
-      path: entry.media_path as string,
+      id: entry.id as string,\n      path: entry.media_path as string,
       title: entry.title || "Memory",
     }));
 
