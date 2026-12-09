@@ -118,9 +118,9 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     <div className="home-video-feature">
       {clips.length ? (
         <>
-          <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} autoPlay muted playsInline preload="auto"
+          <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} autoPlay playsInline preload="auto"
             loop={clips.length === 1} onEnded={next} onPlay={() => setNeedsTap(false)} onError={next} />
-          {needsTap && <button className="home-video-resume" onClick={() => videoRef.current?.play()}>▶ TAP TO PLAY WITH SOUND</button>}
+          {needsTap && <button className="home-video-resume" onClick={() => { const video = videoRef.current; if (!video) return; video.muted = false; void video.play().then(() => setNeedsTap(false)).catch(() => setNeedsTap(true)); }}>▶ TAP ONCE TO START WITH SOUND</button>}
           <div className="home-video-caption"><span>YOUR VIDEO LIBRARY</span><b>{index + 1} / {clips.length}</b></div>
         </>
       ) : <div className="home-video-empty">{ready ? "Add videos in Videos to play them here." : "Loading your videos…"}</div>}
