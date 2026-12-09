@@ -9,18 +9,18 @@ import HomeVideoPlayer from "./moaana/home-video-player";
 import GuestHome from "./guest-home";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    const guestToken = (await cookies()).get("univarc_guest")?.value;
-    if (!guestToken) return null;
+  const guestToken = (await cookies()).get("univarc_guest")?.value;
+  if (guestToken) {
     try {
       const [content, assets] = await Promise.all([guestAction(guestToken, "content"), guestAction(guestToken, "assets")]);
       return <GuestHome entries={content.entries || []} photos={assets.photos || []} videos={assets.videos || []} />;
     } catch {
-      return <main className="future-dashboard" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24}}><section className="future-empty"><span>✧</span><h2>Guest session unavailable</h2><p>Return to Login and redeem a new guest code.</p></section></main>;
+      return <main className="future-dashboard" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24}}><section className="future-empty"><span>✧</span><h2>Guest session temporarily unavailable</h2><p>Refresh this page to reconnect to the shared space.</p></section></main>;
     }
   }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
   const { data } = await supabase.from("personal_entries").select("*").eq("user_id", user.id).eq("kind", "memory").order("created_at", { ascending: false }).limit(100);
   const { data: profileEntry } = await supabase.from("personal_entries").select("body").eq("user_id", user.id).eq("kind", "profile").order("created_at", {ascending:false}).limit(1).maybeSingle();
   let profile: Record<string,string> = {};
