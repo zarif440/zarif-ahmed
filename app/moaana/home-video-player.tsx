@@ -24,7 +24,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       });
       if (!active) return;
       if (error) { setReady(true); return; }
-      const items = (data ?? []).filter((x) => x.name && /\\.(mp4|webm|mov|m4v)$/i.test(x.name));
+      const items = (data ?? []).filter((x) => x.name && /\.(mp4|webm|mov|m4v)$/i.test(x.name));
       const signed = await Promise.all(items.map(async (item) => {
         const path = userId + "/" + item.name;
         const { data: link } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24);
