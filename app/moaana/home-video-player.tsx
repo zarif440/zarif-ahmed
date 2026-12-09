@@ -72,7 +72,13 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     };
 
     const inspectFrame = () => {
-      if (cancelled || !scanning || !context) return;
+      if (cancelled || !scanning) return;
+      if (!context) {
+        scanning = false;
+        video.removeEventListener("seeked", onSeeked);
+        startPlayback();
+        return;
+      }
       let isBlack = false;
       try {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -121,11 +127,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
 
     const onSeeked = () => {
       if (!scanning || cancelled) return;
-      if (typeof video.requestVideoFrameCallback === "function") {
-        video.requestVideoFrameCallback(() => inspectFrame());
-      } else {
-        window.requestAnimationFrame(inspectFrame);
-      }
+      window.requestAnimationFrame(inspectFrame);
     };
 
     const beginScan = () => {
