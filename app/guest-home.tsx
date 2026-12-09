@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GuestEntry, GuestPhoto, GuestVideo } from "@/lib/guest-server";
+import GuestHomeVideo from "./guest-home-video";
 
 function profileData(entry?: GuestEntry) {
   try { return entry?.body ? JSON.parse(entry.body) as Record<string,string> : {}; } catch { return {}; }
@@ -20,7 +21,7 @@ export default function GuestHome({ entries, photos, videos }: { entries: GuestE
     </aside>
     <section className="future-main">
       <header className="future-topbar"><div><span className="future-live-dot"/> PERSONAL SYSTEM <span className="future-top-sep">/</span> GUEST VIEW</div><div className="future-top-actions"><div className="future-user"><span>G</span><div>GUEST ACCESS<small>VIEW + ADD MEDIA</small></div></div></div></header>
-      <div className="future-player-top">{videos.length?<video src={videos[0].url} autoPlay playsInline controls preload="metadata" style={{width:"100%",maxHeight:360,objectFit:"cover",borderRadius:16}}/>:<div className="home-video-empty">No videos added yet. Open Videos to add one.</div>}</div>
+      <div className="future-player-top"><GuestHomeVideo videos={videos}/></div>
       <div className="future-stats">
         <article><span>MEMORIES STORED</span><strong>{String(memories.length).padStart(2,"0")}</strong><small>Moments in the archive</small></article>
         <article><span>TIME CAPSULE</span><strong>{String(capsules.length).padStart(2,"0")}</strong><small>Saved for the future</small></article>
