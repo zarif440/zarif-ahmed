@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createEntry, deleteEntry, signOut } from "./actions";
 import MemoryUploader from "./memory-uploader";
 import PhotoGallery from "./photo-gallery";
+import HomeVideoPlayer from "./moaana/home-video-player";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -23,7 +24,7 @@ export default async function Home() {
       </aside>
       <section className="future-main">
         <header className="future-topbar"><div><span className="future-live-dot" /> PERSONAL SYSTEM <span className="future-top-sep">/</span> OVERVIEW</div><div className="future-user"><span>ZA</span><div>YOUR UNIVERSE<small>MEMBER SPACE</small></div></div></header>
-        <div className="future-welcome"><div><div className="future-kicker">✧ YOUR DIGITAL WORLD · 2026</div><h1>Make space for<br/><em>what matters.</em></h1><p>A living space for your memories, future messages and little adventures.</p></div><div className="future-orbit"><div className="future-orbit-core">✦</div><i/><b/><small>YOUR WORLD</small></div></div>
+        <div className="future-welcome"><div><div className="future-kicker">✧ YOUR DIGITAL WORLD · 2026</div><h1>Make space for<br/><em>what matters.</em></h1><p>A living space for your memories, future messages and little adventures.</p></div><HomeVideoPlayer userId={user.id}/></div>
         <div className="future-stats"><article><span>MEMORIES STORED</span><strong>{String(memories.length).padStart(2,"0")}</strong><small>Moments in your archive</small></article><article><span>TIME CAPSULE</span><strong>02</strong><small>Space to write to the future</small></article><article><span>VIDEO LIBRARY</span><strong>▶</strong><small>Your saved clips</small></article><article><span>YOUR STATUS</span><strong className="future-online">ONLINE</strong><small>Private universe active</small></article></div>
         <div className="future-section-head"><div><span className="future-kicker">EXPLORE YOUR WORLD</span><h2>Choose your next space.</h2></div><span className="future-index">01 — 04 / SPACES</span></div>
         <div className="future-spaces"><Link href="/moaana" className="future-space future-videos"><div className="future-space-art"><span>▶</span><i/><b/></div><div className="future-space-copy"><small>SPACE 02 · VIDEOS</small><h3>Your Video Library</h3><p>Save your clips and watch a new one each visit.</p><strong>OPEN VIDEOS <span>↗</span></strong></div></Link><Link href="/next" className="future-space future-world"><div className="future-space-art"><span>✧</span><i/><b/></div><div className="future-space-copy"><small>SPACE 03 · 3D WORLD</small><h3>Personal World</h3><p>Place your memories in a floating 3D frame.</p><strong>OPEN WORLD <span>↗</span></strong></div></Link><Link href="/capsule" className="future-space future-capsule"><div className="future-space-art"><span>◈</span><i/><b/></div><div className="future-space-copy"><small>SPACE 04 · TIME</small><h3>Digital Time Capsule</h3><p>Leave a message for the future version of you.</p><strong>OPEN SPACE <span>↗</span></strong></div></Link></div>
