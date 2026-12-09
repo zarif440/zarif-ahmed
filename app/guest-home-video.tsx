@@ -50,7 +50,7 @@ export default function GuestHomeVideo({ videos }: { videos: GuestVideo[] }) {
             </button>
             <label className="video-speed-control">
               PLAYBACK SPEED
-              <select value={speed} onChange={event => setSpeed(Number(event.target.value))}>
+              <select aria-label="Playback speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>
                 <option value="0.5">0.5×</option>
                 <option value="0.75">0.75×</option>
                 <option value="1">1× NORMAL</option>
