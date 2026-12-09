@@ -46,8 +46,8 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     const video = videoRef.current;
     const clip = clips[index];
     if (!ready || !video || !clip) return;
-    const progress = (() => { try { return JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch { return {}; } })();
-    video.currentTime = Number(progress[clip.path] || 0);
+    // Each visit to the home page starts the featured clip from the beginning.
+    video.currentTime = 0;
     localStorage.setItem(indexKey, String(index));
     const sharedState = localStorage.getItem(playbackKey) || "playing";
     if (sharedState === "paused") { video.pause(); return; }
@@ -100,6 +100,8 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     window.addEventListener("pagehide", save);
     return () => {
       save();
+      video.pause();
+      video.currentTime = 0;
       video.removeEventListener("timeupdate", save);
       document.removeEventListener("visibilitychange", pauseAway);
       window.removeEventListener("pagehide", save);
@@ -117,7 +119,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       {clips.length ? (
         <>
           <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} playsInline preload="metadata"
-            onEnded={next} onPlay={() => setNeedsTap(false)} onError={next} />
+            loop={clips.length === 1} onEnded={next} onPlay={() => setNeedsTap(false)} onError={next} />
           {needsTap && <button className="home-video-resume" onClick={() => videoRef.current?.play()}>▶ TAP TO PLAY WITH SOUND</button>}
           <div className="home-video-caption"><span>YOUR VIDEO LIBRARY</span><b>{index + 1} / {clips.length}</b></div>
         </>
