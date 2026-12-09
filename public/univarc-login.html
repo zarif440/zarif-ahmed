@@ -65,7 +65,7 @@ label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter
 .eye svg{margin:0}
 .err{font-size:12px;color:var(--err);margin:6px 4px 0;display:none}
 .err.on{display:block}
-.row{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 20px;font-size:13px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 20px;font-size:13px;color:var(--mut)}.login-links{display:flex;align-items:center;gap:14px}.guest-panel{display:none;margin:-8px 0 18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(55,32,16,.35)}.guest-panel.on{display:block}.guest-panel label{display:block;margin:0 0 8px;font-size:11px;color:var(--mut)}.guest-panel input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#100b08;color:var(--txt);font:13px "JetBrains Mono",monospace}.guest-panel button{margin-top:10px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(255,154,77,.14);color:var(--txt);cursor:pointer;font-size:12px}.guest-panel .guest-error{display:none;color:var(--err);font-size:11px;margin-top:8px}.guest-panel .guest-error.on{display:block}
 .chk{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;margin:0;text-transform:none;letter-spacing:0;font-family:inherit;font-size:13px}
 .chk input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:6px;display:grid;place-content:center;transition:.2s;margin:0}
 .chk input:checked{background:var(--acc);border-color:var(--acc)}
@@ -166,8 +166,9 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
       <div class="err" id="pe">Passkey must be at least 6 characters.</div>
       <div class="row">
         <label class="chk"><input type="checkbox" id="rm" checked> Keep me signed in</label>
-        <a href="#forgot" id="forgot">Forgot passkey?</a>
+        <span class="login-links"><a href="#forgot" id="forgot">Forgot passkey?</a><a href="#guest" id="guest-toggle">Guest Entry</a></span>
       </div>
+      <div class="guest-panel" id="guest-panel"><label for="guest-code">ONE-TIME GUEST CODE</label><input id="guest-code" type="text" maxlength="32" autocomplete="off" placeholder="Enter your access code"><button type="button" id="guest-submit">Enter as Guest ↗</button><div class="guest-error" id="guest-error"></div></div>
       <button class="btn" id="go" type="submit">
         <span class="spin"></span>
         <span class="t">Enter Univarc</span>
@@ -245,6 +246,10 @@ document.getElementById('f').addEventListener('submit',function(e){
     setTimeout(function(){t.classList.remove('on')},4200);
   },12000);
 });
+var guestPanel=document.getElementById('guest-panel'),guestCode=document.getElementById('guest-code'),guestError=document.getElementById('guest-error');
+document.getElementById('guest-toggle').addEventListener('click',function(e){e.preventDefault();guestPanel.classList.toggle('on');if(guestPanel.classList.contains('on'))guestCode.focus();});
+document.getElementById('guest-submit').addEventListener('click',function(){var code=guestCode.value.trim();guestError.classList.remove('on');if(!code){guestError.textContent='Enter your guest code.';guestError.classList.add('on');guestCode.focus();return;}var btn=this;btn.disabled=true;btn.textContent='Checking code…';window.parent.postMessage({type:'univarc-auth',action:'guest',code:code},window.location.origin);window.__guestTimer=setTimeout(function(){btn.disabled=false;btn.textContent='Enter as Guest ↗';guestError.textContent='Taking too long. Please try again.';guestError.classList.add('on');},12000);});
+window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==window.location.origin||!e.data||e.data.type!=='univarc-auth-result')return;var btn=document.getElementById('guest-submit');if(btn){clearTimeout(window.__guestTimer);btn.disabled=false;btn.textContent='Enter as Guest ↗';}if(e.data.ok===false){guestError.textContent=e.data.message||'Invalid guest code.';guestError.classList.add('on');}});
 document.getElementById('forgot').addEventListener('click',function(e){
   e.preventDefault();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){
