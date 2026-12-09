@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-async function validGuest(token: string) {
+async function validGuest(token: string): Promise<"valid" | "invalid" | "unavailable"> {
   try {
     const response = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL + "/functions/v1/guest-access", {
       method: "POST",
@@ -9,8 +9,11 @@ async function validGuest(token: string) {
       body: JSON.stringify({ action: "validate", token }),
       cache: "no-store",
     });
-    return response.ok && (await response.json()).ok === true;
-  } catch { return false; }
+    if (response.status >= 500 || response.status === 429) return "unavailable";
+    if (response.status === 401 || response.status === 403) return "invalid";
+    if (!response.ok) return "unavailable";
+    return (await response.json()).ok === true ? "valid" : "invalid";
+  } catch { return "unavailable"; }
 }
 
 export async function middleware(request: NextRequest) {
@@ -21,15 +24,22 @@ export async function middleware(request: NextRequest) {
       (path === "/api/guest" && request.method === "POST")) return NextResponse.next();
 
   if (token) {
-    if (!(await validGuest(token))) {
+    const status = await validGuest(token);
+    if (status === "invalid") {
       const redirect = NextResponse.redirect(new URL("/login", request.url));
       redirect.cookies.delete("univarc_guest");
       return redirect;
     }
-    if (path === "/api/guest/assets" && request.method === "POST") return NextResponse.next();
+    if (path === "/api/guest/assets" && request.method === "POST") {
+      const response = NextResponse.next();
+      if (status === "valid") response.cookies.set("univarc_guest", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 24 * 60 * 60 });
+      return response;
+    }
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method))
       return NextResponse.json({ error: "Guest access does not allow edits or deletions." }, { status: 403 });
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (status === "valid") response.cookies.set("univarc_guest", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 24 * 60 * 60 });
+    return response;
   }
 
   if (path === "/univarc-login.html") return NextResponse.next();
