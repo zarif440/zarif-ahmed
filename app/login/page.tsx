@@ -39,8 +39,9 @@ export default function LoginPage() {
         window.location.replace("/");
       } else if (event.data.action === "reset") {
         const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), {
-          // /login is already the configured redirect used by this project.
-          redirectTo: window.location.origin + "/reset-password",
+          // Always send recovery links to the live website, even when
+          // the login page is opened from localhost during development.
+          redirectTo: "https://zarifahmed.vercel.app/reset-password",
         });
         send(!error, error ? "Could not send reset email. Check the address." : "Password reset link sent. Check your email.");
       } else if (event.data.action === "guest") {
