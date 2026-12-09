@@ -18,7 +18,8 @@ export default async function NextPage() {
   const photos = (data || [])
     .filter((entry) => !!entry.media_path)
     .map((entry) => ({
-      id: entry.id as string,\n      path: entry.media_path as string,
+      id: entry.id as string,
+      path: entry.media_path as string,
       title: entry.title || "Memory",
     }));
 
