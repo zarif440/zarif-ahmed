@@ -7,7 +7,7 @@ export default function LoginPage() {
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow || !event.data || event.data.type !== "univarc-auth") return;
+      if (event.source !== frame.current?.contentWindow || event.origin !== window.location.origin || !event.data || event.data.type !== "univarc-auth") return;
       const send = (ok: boolean, message: string) => frame.current?.contentWindow?.postMessage({ type: "univarc-auth-result", ok, message }, window.location.origin);
       const supabase = createClient();
       if (event.data.action === "signin") {
