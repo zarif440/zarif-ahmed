@@ -110,18 +110,52 @@ export default function VideoLibrary({ userId }: { userId: string }) {
 
   async function deleteVideo(clip: Clip) {
     if (!window.confirm("Delete this video permanently?")) return;
-    setDeleting(clip.path); setOpenMenu(null);
+    setDeleting(clip.path); setOpenMenu(null); setMessage("");
     const { error } = await supabase.storage.from(BUCKET).remove([clip.path]);
-    if (error) { setMessage("Could not delete video: " + error.message); setDeleting(null); return; }
-    const next = clips.filter(x => x.path !== clip.path);
+    if (error) {
+      setMessage("Could not delete video: " + error.message);
+      setDeleting(null);
+      return;
+    }
+
+    // Confirm the object is actually gone before removing it from the visible playlist.
+    const { data: remaining, error: verifyError } = await supabase.storage.from(BUCKET).list(userId, {
+      limit: 1000, search: clip.name,
+    });
+    if (verifyError) {
+      setMessage("Delete request was sent, but the result could not be verified. Refresh the page and check again.");
+      setDeleting(null);
+      await loadVideos();
+      return;
+    }
+    if ((remaining ?? []).some(item => item.name === clip.name)) {
+      setMessage("The video is still in storage. Check storage delete permission and try again.");
+      setDeleting(null);
+      await loadVideos();
+      return;
+    }
+
+    const deletedIndex = clips.findIndex(item => item.path === clip.path);
+    const next = clips.filter(item => item.path !== clip.path);
+    const savedLast = window.localStorage.getItem(lastClipKey);
+    if (savedLast === clip.name) {
+      if (next.length) window.localStorage.setItem(lastClipKey, next[Math.min(deletedIndex, next.length - 1)].name);
+      else window.localStorage.removeItem(lastClipKey);
+    }
     setClips(next);
-    setSelected(Math.max(0, Math.min(selected, next.length - 1)));
+    setSelected(current => {
+      if (!next.length) return 0;
+      if (current > deletedIndex) return current - 1;
+      if (current === deletedIndex) return Math.min(deletedIndex, next.length - 1);
+      return current;
+    });
     try {
-      const saved = JSON.parse(localStorage.getItem("zarif-video-progress-" + userId) || "{}");
+      const saved = JSON.parse(localStorage.getItem(progressKey) || "{}");
       delete saved[clip.path];
-      localStorage.setItem("zarif-video-progress-" + userId, JSON.stringify(saved));
+      localStorage.setItem(progressKey, JSON.stringify(saved));
     } catch {}
-    setDeleting(null); setMessage("Video deleted.");
+    setDeleting(null);
+    setMessage("Video permanently deleted.");
   }
 
   function playNext() {
