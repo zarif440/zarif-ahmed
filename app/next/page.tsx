@@ -6,15 +6,15 @@ import NextWorld from "./next-world";
 import GuestPhotoWorld from "../guest-photo-world";
 
 export default async function NextPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    const token=(await cookies()).get("univarc_guest")?.value;
-    if(!token) redirect("/login");
+  const token=(await cookies()).get("univarc_guest")?.value;
+  if(token) {
     try {
       const assets=await guestAction(token,"assets");
       return <GuestPhotoWorld initialPhotos={assets.photos||[]}/>;
     } catch { redirect("/login"); }
   }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
   return <NextWorld />;
 }
