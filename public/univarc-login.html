@@ -109,6 +109,42 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
 
 /* Android/Brave draws an oversized focus-visible rectangle on the email/passkey fields. Keep the designed amber field focus instead. */
 .field input:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
+
+/* Desktop-first Univarc layout: balanced split composition for wide monitors. */
+@media(min-width:1100px){
+  body{min-height:100vh}
+  main{width:min(100%,1440px);padding:clamp(36px,6vh,76px) clamp(48px,8vw,140px);display:flex;align-items:flex-start;justify-content:center}
+  main>*{position:relative;z-index:2}
+  main .tag{font-size:12px;letter-spacing:.42em;margin-bottom:22px}
+  main h1{font-size:clamp(68px,6.1vw,104px);letter-spacing:.025em;line-height:.98}
+  main .sub{font-size:clamp(22px,2vw,30px);margin:8px 0 20px}
+  main .chips{gap:12px;margin-bottom:30px}
+  main .chips span{font-size:11px;padding:9px 15px}
+  main .card{width:min(470px,38vw);padding:36px 34px 30px;border-radius:30px}
+  main .logo{width:76px;height:76px;margin-bottom:14px}
+  main h2{font-size:34px}
+  main .hint{font-size:16px;margin-bottom:24px}
+  main label{font-size:12px;margin-top:20px}
+  main .field{border-radius:17px}
+  main .field input{font-size:17px;padding:19px 14px}
+  main .btn{padding:20px;font-size:14px}
+  main .copy{margin-top:24px;font-size:11px}
+  .desktop-console{position:fixed;z-index:2;right:clamp(45px,8vw,140px);top:50%;transform:translateY(-50%);width:min(30vw,430px);min-height:420px;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:34px;border:1px solid #ffb36b35;border-radius:28px;background:linear-gradient(145deg,#1b120d99,#09080d9c);backdrop-filter:blur(14px);box-shadow:0 30px 100px #0009,inset 0 1px #ffffff14}
+  .desktop-console .console-orbit{width:170px;height:170px;margin:0 auto 8px;border:1px solid #ffb36b66;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 55px #ff9a4d22,inset 0 0 38px #ff9a4d12}
+  .desktop-console .console-orbit:before,.desktop-console .console-orbit:after{content:"";position:absolute;inset:18px;border:1px dashed #ffb36b55;border-radius:50%;animation:sp 24s linear infinite}
+  .desktop-console .console-orbit:after{inset:39px;animation-direction:reverse}
+  .desktop-console .console-core{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0d9,#ff9a4d 22%,#6a2913 55%,#09060a 75%);box-shadow:0 0 42px #ff8c3a99}
+  .desktop-console .console-kicker{font:10px 'JetBrains Mono',monospace;letter-spacing:.28em;color:#ffbd87;text-align:center}
+  .desktop-console h3{font:300 27px 'Jost',sans-serif;text-align:center;margin:0;color:#fff5ec}
+  .desktop-console p{font:13px/1.8 'Jost',sans-serif;text-align:center;color:#cdb8a4;margin:0}
+  .desktop-console .console-status{display:flex;justify-content:space-between;gap:10px;padding-top:18px;border-top:1px solid #ffbd8730;color:#cdb8a4;font:9px 'JetBrains Mono',monospace;letter-spacing:.12em}
+  .desktop-console .console-status b{color:#8de3ae;font-weight:500}
+}
+@media(min-width:900px) and (max-width:1099px){
+  main{padding-left:6vw}
+  .card{width:min(420px,48vw)}
+}
+@media(max-width:1099px){.desktop-console{display:none}}
 </style>
 </head>
 <body>
@@ -152,6 +188,7 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
     <div class="foot">PRIVATE ACCESS · OWNER ONLY</div>
   </section>
   <div class="copy">© 2026 Zarif Ahmed · Univarc</div>
+<aside class="desktop-console" aria-hidden="true"><div class="console-orbit"><div class="console-core"></div></div><div class="console-kicker">PERSONAL ACCESS SYSTEM</div><h3>Your universe awaits.</h3><p>A private space for your memories, videos and ideas. Securely connected to your personal world.</p><div class="console-status"><span>SECURE CHANNEL</span><b>● READY</b></div></aside>
 </main>
 <div class="cap">Event horizon<br><b id="sg">● Signal stable · 12 ms</b><br>Univarc OS · v2.0</div>
 <div class="toast" id="toast" role="status" aria-live="polite">✓ Access granted. Welcome to Univarc, Zarif.</div>
@@ -206,10 +243,18 @@ function check(){
 [em,pw].forEach(function(n){n.addEventListener('input',function(){if(fe.classList.contains('bad')||fp.classList.contains('bad'))check()})});
 document.getElementById('f').addEventListener('submit',function(e){
   e.preventDefault();
+  if(go.disabled)return;
   if(!check()){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');return}
   try{if(document.getElementById('rm').checked)localStorage.setItem('zarif_email',em.value.trim());else localStorage.removeItem('zarif_email')}catch(e){}
   go.classList.add('load');go.disabled=true;
+  var label=go.querySelector('.t'); if(label)label.textContent='CONNECTING SECURELY';
   window.parent.postMessage({type:'univarc-auth',action:'signin',email:em.value.trim(),password:pw.value},window.location.origin);
+  window.__univarcAuthTimer=setTimeout(function(){
+    go.classList.remove('load');go.disabled=false;
+    if(label)label.textContent='TRY AGAIN';
+    var t=document.getElementById('toast');t.textContent='Connection is taking longer than expected. Please try again.';t.classList.add('on');
+    setTimeout(function(){t.classList.remove('on')},4200);
+  },12000);
 });
 document.getElementById('forgot').addEventListener('click',function(e){
   e.preventDefault();
@@ -221,7 +266,8 @@ document.getElementById('forgot').addEventListener('click',function(e){
 });
 window.addEventListener('message',function(e){
   if(e.source!==window.parent||e.origin!==window.location.origin||!e.data||e.data.type!=='univarc-auth-result')return;
-  go.classList.remove('load');go.disabled=false;
+  clearTimeout(window.__univarcAuthTimer);go.classList.remove('load');go.disabled=false;
+  var label=go.querySelector('.t');if(label)label.textContent='Enter Univarc';
   var t=document.getElementById('toast');
   t.textContent=e.data.message||(e.data.ok?'✓ Access granted.':'Unable to sign in.');
   t.classList.add('on');setTimeout(function(){t.classList.remove('on')},3600);
