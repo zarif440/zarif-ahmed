@@ -55,7 +55,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     let scanning = false;
     let waitingToPlay = false;
     let probeTime = 0.1;
-    const maxScanTime = Math.min(6, Math.max(0.1, video.duration - 0.2));
+    let maxScanTime = 0;
     const canvas = document.createElement("canvas");
     canvas.width = 32;
     canvas.height = 18;
@@ -131,6 +131,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     const beginScan = () => {
       if (cancelled || scanning || !Number.isFinite(video.duration) || video.duration <= 0) return;
       scanning = true;
+      maxScanTime = Math.min(6, Math.max(0.1, video.duration - 0.2));
       probeTime = Math.min(0.1, Math.max(0, video.duration - 0.05));
       video.pause();
       video.addEventListener("seeked", onSeeked);
