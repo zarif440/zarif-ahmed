@@ -16,7 +16,16 @@ export async function createEntry(formData: FormData) {
 }
 export async function deleteEntry(formData: FormData) {
   const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) redirect("/login");
-  const id = String(formData.get("id") || ""); await supabase.from("personal_entries").delete().eq("id",id).eq("user_id",user.id); revalidatePath("/");
+  const id = String(formData.get("id") || ""); if (!id) return;
+  const { data: entry } = await supabase.from("personal_entries").select("media_path").eq("id",id).eq("user_id",user.id).single();
+  if (entry?.media_path) {
+    const { error: storageError } = await supabase.storage.from("zarif-memories").remove([entry.media_path]);
+    if (storageError) throw new Error("Could not delete the attached photo.");
+  }
+  const { error } = await supabase.from("personal_entries").delete().eq("id",id).eq("user_id",user.id);
+  if (error) throw new Error("Could not delete this entry.");
+  revalidatePath("/");
+  revalidatePath("/capsule");
 }
 export async function deletePhoto(formData: FormData) {
   const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) redirect("/login");
@@ -28,5 +37,6 @@ export async function deletePhoto(formData: FormData) {
   const { error: deleteError } = await supabase.from("personal_entries").delete().eq("id",id).eq("user_id",user.id);
   if (deleteError) throw new Error("Photo file deleted, but its archive entry could not be removed.");
   revalidatePath("/");
+  revalidatePath("/next");
 }
 export async function signOut() { const supabase = await createClient(); await supabase.auth.signOut(); redirect("/login"); }
