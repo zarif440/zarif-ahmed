@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import GuestHome from "./guest-home";
 import { createClient } from "@/lib/supabase/server";
 import { createEntry, deleteEntry, signOut } from "./actions";
 import MemoryUploader from "./memory-uploader";
@@ -8,7 +10,49 @@ import HomeVideoPlayer from "./moaana/home-video-player";
 export default async function Home() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user) {
+    const cookieStore = await cookies();
+    const guestToken = cookieStore.get("univarc_guest")?.value;
+    if (!guestToken) return null;
+
+    try {
+      const guestResponse = await fetch(
+        process.env.NEXT_PUBLIC_SUPABASE_URL + "/functions/v1/guest-access",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          },
+          body: JSON.stringify({ action: "content", token: guestToken }),
+          cache: "no-store",
+        }
+      );
+      const guestData = await guestResponse.json();
+      if (!guestResponse.ok || !guestData.ok) {
+        return (
+          <main className="future-dashboard" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
+            <section className="future-empty">
+              <span>✧</span>
+              <h2>Guest preview unavailable</h2>
+              <p>This guest session may have expired. Return to Login and redeem a new guest code.</p>
+            </section>
+          </main>
+        );
+      }
+      return <GuestHome memories={guestData.memories || []} />;
+    } catch {
+      return (
+        <main className="future-dashboard" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
+          <section className="future-empty">
+            <span>✧</span>
+            <h2>Guest preview unavailable</h2>
+            <p>Please return to Login and redeem a new guest code.</p>
+          </section>
+        </main>
+      );
+    }
+  }
   const { data } = await supabase.from("personal_entries").select("*").eq("user_id", user.id).eq("kind", "memory").order("created_at", { ascending: false }).limit(100);
   const { data: profileEntry } = await supabase.from("personal_entries").select("body").eq("user_id", user.id).eq("kind", "profile").order("created_at", {ascending:false}).limit(1).maybeSingle();
   let profile: Record<string,string> = {};
