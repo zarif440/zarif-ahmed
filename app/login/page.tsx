@@ -24,7 +24,7 @@ export default function LoginPage() {
           signingIn = false;
         }
       } else if (event.data.action === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), { redirectTo: window.location.origin + "/login" });
+        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), { redirectTo: window.location.origin + "/reset-password" });
         send(!error, error ? "Could not send reset email. Check the address." : "Passkey reset link sent to your email.");
       }
     };
