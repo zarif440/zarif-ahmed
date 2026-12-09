@@ -106,6 +106,9 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
 
 /* Keep the nebula artwork and its gentle light flow, but stop rotating the entire black-hole layer. */
 .nebula-rotation{animation:none!important;transform:none!important}
+
+/* Android/Brave draws an oversized focus-visible rectangle on the email/passkey fields. Keep the designed amber field focus instead. */
+.field input:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
