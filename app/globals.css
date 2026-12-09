@@ -684,3 +684,27 @@ body{position:relative;isolation:isolate;background:
 .home-video-resume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #ffffff66;border-radius:8px;padding:12px 15px;background:#111319eF;color:white;font:9px 'DM Mono',monospace;letter-spacing:.1em}
 .home-video-empty{height:100%;display:grid;place-items:center;padding:20px;text-align:center;color:#aeb0b9;font:10px 'DM Mono',monospace}
 @media(max-width:700px){.future-welcome{display:flex;flex-direction:column;align-items:stretch;gap:18px}.future-welcome>div:first-child{max-width:none}.home-video-feature{width:100%;max-width:none;flex:auto;aspect-ratio:16/9}.future-orbit{display:none}}
+
+
+/* Subtle drifting stars behind the existing photo gallery frames */
+.photo-world-stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.32;background-image:radial-gradient(1px 1px at 8% 18%,#fff 45%,transparent 100%),radial-gradient(1.5px 1.5px at 24% 72%,#e7e4ff 45%,transparent 100%),radial-gradient(1px 1px at 43% 31%,#fff 45%,transparent 100%),radial-gradient(1.5px 1.5px at 67% 16%,#e4e0ff 45%,transparent 100%),radial-gradient(1px 1px at 81% 64%,#fff 45%,transparent 100%),radial-gradient(1px 1px at 92% 42%,#dcd8ff 45%,transparent 100%);background-size:310px 260px;animation:photoWorldSoftStars 65s linear infinite}
+@keyframes photoWorldSoftStars{to{background-position:310px 260px}}
+.photo-world-frame{z-index:1}
+.photo-center{z-index:10}
+.photo-slot{z-index:4}
+.video-library-list{margin-top:22px;border-top:1px solid #ffffff1c;padding-top:14px}
+.video-library-list-title{display:flex;justify-content:space-between;color:#c8c8d1;font:9px 'DM Mono',monospace;letter-spacing:.15em;margin-bottom:9px}
+.video-library-list-title span{color:#8f909a}
+.video-library-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid #ffffff12}
+.video-library-row.is-playing{background:#ffffff08}
+.video-library-row-play{display:flex;align-items:center;gap:12px;min-width:0;flex:1;padding:10px 8px;border:0;background:transparent;color:#e9e9ee;text-align:left;cursor:pointer}
+.video-library-row-play span{color:#b7a8f4}
+.video-library-row-play b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500}
+.video-library-menu-wrap{position:relative}
+.video-library-dots{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#dedee6;font-size:22px;cursor:pointer}
+.video-library-dots:hover{background:#ffffff12}
+.video-library-menu{position:absolute;right:0;top:38px;z-index:40;min-width:145px;padding:5px;border:1px solid #ffffff2c;border-radius:9px;background:#171920;box-shadow:0 12px 32px #000b}
+.video-library-menu button{width:100%;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:#ffb5b5;text-align:left;font-size:11px;cursor:pointer}
+.video-library-menu button:hover{background:#ffffff12}
+.video-library-menu button:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){.photo-world-stage::before{animation:none}}
