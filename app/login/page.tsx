@@ -1,8 +1,26 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
+
 export default function LoginPage() {
- const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});if(error){setError("Access denied. Check your email and password.");setBusy(false);return;}window.location.replace("/");}
- return <main className="login-screen"><div className="space-grid"/><div className="nebula nebula-one"/><div className="nebula nebula-two"/><div className="blackhole"><div className="disk disk-a"/><div className="disk disk-b"/><div className="horizon"/><div className="photon photon-one"/><div className="photon photon-two"/></div><div className="login-stars">PERSONAL UNIVERSE <span>·</span> PRIVATE ACCESS</div><form className="login-panel" onSubmit={submit}><div className="monogram">ZA</div><div className="kicker">WELCOME BACK TO YOUR UNIVERSE</div><h1>Somewhere<br/><em>only yours.</em></h1><p>Your memories, your story, your little corner of infinity.</p><label htmlFor="email">EMAIL ADDRESS</label><input id="email" type="email" autoComplete="username" value={email} placeholder="Enter your email" onChange={e=>setEmail(e.target.value)} required/><label htmlFor="password">PRIVATE KEY</label><input id="password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e=>setPassword(e.target.value)} required/><button disabled={busy}>{busy?"OPENING YOUR UNIVERSE…":"ENTER YOUR UNIVERSE ↗"}</button>{error&&<div className="login-error">{error}</div>}<div className="login-foot"><span>◈ ENCRYPTED SESSION</span><span>ONE OWNER · NO SIGNUP</span></div></form><div className="login-bottom">A PRIVATE PLACE TO KEEP WHAT TIME SHOULD NOT ERASE</div></main>
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || !event.data || event.data.type !== "univarc-auth") return;
+      const send = (ok: boolean, message: string) => frame.current?.contentWindow?.postMessage({ type: "univarc-auth-result", ok, message }, window.location.origin);
+      const supabase = createClient();
+      if (event.data.action === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email: String(event.data.email || ""), password: String(event.data.password || "") });
+        if (error) { send(false, "Access denied. Check your email and passkey."); return; }
+        window.location.replace("/");
+      } else if (event.data.action === "reset") {
+        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), { redirectTo: window.location.origin + "/login" });
+        send(!error, error ? "Could not send reset email. Check the address." : "Passkey reset link sent to your email.");
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+  return <iframe ref={frame} title="Univarc secure login" src="/univarc-login.html" style={{ position: "fixed", inset: 0, width: "100%", height: "100dvh", border: 0, background: "#050308" }} />;
 }
