@@ -89,7 +89,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     <div className="home-video-feature">
       {clips.length ? (
         <>
-          <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} playsInline controls preload="metadata"
+          <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} playsInline preload="metadata"
             onEnded={next} onPlay={() => setNeedsTap(false)} onError={next} />
           {needsTap && <button className="home-video-resume" onClick={() => videoRef.current?.play()}>▶ TAP TO PLAY WITH SOUND</button>}
           <div className="home-video-caption"><span>YOUR VIDEO LIBRARY</span><b>{index + 1} / {clips.length}</b></div>
