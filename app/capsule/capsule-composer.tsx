@@ -1,0 +1,107 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+export default function CapsuleComposer({ userId }: { userId: string }) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function saveCapsule(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim().slice(0, 140);
+    const body = String(data.get("body") || "").trim().slice(0, 12000);
+    const openAt = String(data.get("open_at") || "");
+    const file = data.get("photo");
+
+    if (!title) {
+      setMessage("Give your capsule a title first.");
+      return;
+    }
+    if (file instanceof File && file.size > 10 * 1024 * 1024) {
+      setMessage("Choose an image up to 10 MB.");
+      return;
+    }
+    if (file instanceof File && file.size > 0 && !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      setMessage("Photo format must be JPG, PNG, WEBP or GIF.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    const supabase = createClient();
+    let mediaPath: string | null = null;
+
+    try {
+      if (file instanceof File && file.size > 0) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "");
+        mediaPath = userId + "/" + crypto.randomUUID() + "-" + safeName;
+        const { error: uploadError } = await supabase.storage.from("zarif-memories").upload(mediaPath, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+        if (uploadError) throw new Error("The photo could not be uploaded. Try again.");
+      }
+
+      const { error: insertError } = await supabase.from("personal_entries").insert({
+        user_id: userId,
+        kind: "capsule",
+        title,
+        body,
+        open_at: openAt ? new Date(openAt).toISOString() : null,
+        media_path: mediaPath,
+      });
+
+      if (insertError) {
+        if (mediaPath) await supabase.storage.from("zarif-memories").remove([mediaPath]);
+        throw new Error("Your capsule could not be saved. Please try again.");
+      }
+
+      formRef.current?.reset();
+      setMessage("Your capsule has been sealed.");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form ref={formRef} className="capsule-composer-v2" onSubmit={saveCapsule}>
+      <div className="capsule-composer-heading">
+        <div><span className="capsule-v2-kicker">CREATE A NEW CAPSULE</span><h2>Save a moment for later.</h2></div>
+        <span className="capsule-composer-symbol">✧</span>
+      </div>
+      <label className="capsule-field">
+        <span>CAPSULE TITLE</span>
+        <input name="title" maxLength={140} placeholder="A note to my future self…" required />
+      </label>
+      <label className="capsule-field">
+        <span>YOUR MESSAGE</span>
+        <textarea name="body" rows={5} maxLength={12000} placeholder="Write something you want your future self to remember…" />
+      </label>
+      <div className="capsule-composer-options">
+        <label className="capsule-field capsule-photo-field">
+          <span>ATTACH A PHOTO <small>OPTIONAL · UP TO 10 MB</small></span>
+          <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+        </label>
+        <label className="capsule-field capsule-open-field">
+          <span>OPEN DATE <small>LEAVE EMPTY TO OPEN NOW</small></span>
+          <input name="open_at" type="datetime-local" />
+        </label>
+      </div>
+      <div className="capsule-composer-footer">
+        <p>Your capsule is private to your account.</p>
+        <button type="submit" disabled={busy}>{busy ? "SEALING…" : "SEAL THIS CAPSULE ↗"}</button>
+      </div>
+      {message && <p className="capsule-compose-status" role="status">{message}</p>}
+    </form>
+  );
+}
