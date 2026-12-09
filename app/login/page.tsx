@@ -40,7 +40,7 @@ export default function LoginPage() {
       } else if (event.data.action === "reset") {
         const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), {
           // /login is already the configured redirect used by this project.
-          redirectTo: window.location.origin + "/login",
+          redirectTo: window.location.origin + "/reset-password",
         });
         send(!error, error ? "Could not send reset email. Check the address." : "Password reset link sent. Check your email.");
       } else if (event.data.action === "guest") {
