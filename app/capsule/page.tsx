@@ -14,16 +14,16 @@ function displayDate(value: string | null) {
 }
 
 export default async function CapsulePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    const token=(await cookies()).get("univarc_guest")?.value;
-    if(!token) redirect("/login");
+  const token=(await cookies()).get("univarc_guest")?.value;
+  if(token) {
     try {
       const [content, assets]=await Promise.all([guestAction(token,"content"),guestAction(token,"assets")]);
       return <GuestCapsulePage entries={(content.entries||[]).filter((entry:any)=>entry.kind==="capsule")} photos={assets.capsulePhotos||[]}/>;
     } catch { redirect("/login"); }
   }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data } = await supabase.from("personal_entries").select("*").eq("user_id", user.id).eq("kind", "capsule").order("created_at", { ascending: false }).limit(100);
   const entries = data || [];
