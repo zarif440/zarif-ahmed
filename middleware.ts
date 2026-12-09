@@ -19,8 +19,13 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get("univarc_guest")?.value;
 
-  // The login document and one-time code redemption endpoint must remain reachable.
-  if (path === "/univarc-login.html" || (path === "/api/guest" && request.method === "POST")) {
+  // Keep the login document, password recovery callback, and guest redemption reachable.
+  // Password recovery must receive its query/hash callback before the user session exists.
+  if (
+    path === "/univarc-login.html" ||
+    path === "/reset-password" ||
+    (path === "/api/guest" && request.method === "POST")
+  ) {
     return NextResponse.next();
   }
 
