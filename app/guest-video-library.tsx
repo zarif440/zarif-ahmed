@@ -19,8 +19,8 @@ export default function GuestVideoLibrary({ userId, initialVideos }: { userId: s
   }
   async function upload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
-    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name) || file.size > 500 * 1024 * 1024) {
-      setMessage("Choose MP4, WebM, MOV or M4V up to 500 MB."); return;
+    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name) || file.size > 50 * 1024 * 1024) {
+      setMessage("Choose MP4, WebM, MOV or M4V up to 50 MB."); return;
     }
     const mime = file.type || (file.name.toLowerCase().endsWith(".webm") ? "video/webm" : file.name.toLowerCase().endsWith(".mov") ? "video/quicktime" : "video/mp4");
     setUploading(true); setMessage("Preparing secure upload…");
@@ -45,7 +45,7 @@ export default function GuestVideoLibrary({ userId, initialVideos }: { userId: s
         <div className="video-library-player">{clip ? <video key={clip.path} ref={videoRef} src={clip.url} controls playsInline preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setSelected((selected + 1) % clips.length)} /> : <div className="video-library-empty"><span>▶</span><strong>No videos added yet</strong><small>Add a video to the shared library.</small></div>}</div>
         {clip && <div className="video-library-controls"><button type="button" className="video-control-play" onClick={() => { const player = videoRef.current; if (!player) return; if (player.paused) void player.play(); else player.pause(); }}>{playing ? "Ⅱ PAUSE" : "▶ PLAY"}</button><label className="video-speed-control">PLAYBACK SPEED<select value={speed} onChange={e => { setSpeed(Number(e.target.value)); if (videoRef.current) videoRef.current.playbackRate = Number(e.target.value); }}><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1× NORMAL</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>}
         {message && <p className="video-library-message" role="status">{message}</p>}
-        <div className="video-library-actions"><input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v" onChange={upload} hidden/><button type="button" onClick={() => inputRef.current?.click()} disabled={uploading}>{uploading ? "UPLOADING…" : "＋ ADD VIDEO"}</button><small>MP4 · WEBM · MOV · M4V · UP TO 500 MB</small></div>
+        <div className="video-library-actions"><input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v" onChange={upload} hidden/><button type="button" onClick={() => inputRef.current?.click()} disabled={uploading}>{uploading ? "UPLOADING…" : "＋ ADD VIDEO"}</button><small>MP4 · WEBM · MOV · M4V · UP TO 50 MB</small></div>
         <div className="video-library-list"><div className="video-library-list-title">PLAYLIST <span>{clips.length} VIDEOS</span></div>{clips.map((item,index)=><div className={"video-library-row" + (index===selected?" is-playing":"")} key={item.path}><button className="video-library-row-play" onClick={()=>setSelected(index)}><span>{index===selected?"♫":"▶"}</span><b>{item.name}</b></button></div>)}</div>
       </section>
       <footer className="video-library-footer"><a href="/">← BACK TO HOME</a><span>GUEST ACCESS · ADD ONLY</span></footer>
