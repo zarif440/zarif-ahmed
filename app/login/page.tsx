@@ -1,22 +1,48 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const frame = useRef<HTMLIFrameElement>(null);
+  const [recovery, setRecovery] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState(false);
+
   useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    // Supabase completes the recovery callback and emits PASSWORD_RECOVERY.
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && event === "PASSWORD_RECOVERY" && session) {
+        setRecovery(true);
+        setMessage("");
+      }
+    });
+
+    // Also cover the case where the session is ready before the listener is attached.
+    supabase.auth.getSession().then(({ data, error }) => {
+      const hasAuthCode = new URLSearchParams(window.location.search).has("code");
+      if (active && !error && data.session && hasAuthCode) setRecovery(true);
+    });
+
     const handleMessage = async (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== window.location.origin || !event.data || event.data.type !== "univarc-auth") return;
-      const send = (ok: boolean, message: string) => frame.current?.contentWindow?.postMessage({ type: "univarc-auth-result", ok, message }, window.location.origin);
-      const supabase = createClient();
+      const send = (ok: boolean, text: string) => frame.current?.contentWindow?.postMessage({ type: "univarc-auth-result", ok, message: text }, window.location.origin);
       if (event.data.action === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email: String(event.data.email || ""), password: String(event.data.password || "") });
         if (error) { send(false, "Access denied. Check your email and passkey."); return; }
         window.location.replace("/");
       } else if (event.data.action === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), { redirectTo: window.location.origin + "/login" });
-        send(!error, error ? "Could not send reset email. Check the address." : "Passkey reset link sent to your email.");
+        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), {
+          // /login is already the configured redirect used by this project.
+          redirectTo: window.location.origin + "/login",
+        });
+        send(!error, error ? "Could not send reset email. Check the address." : "Password reset link sent. Check your email.");
       } else if (event.data.action === "guest") {
         try {
           const response = await fetch("/api/guest", {
@@ -36,8 +62,120 @@ export default function LoginPage() {
         }
       }
     };
+
     window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      window.removeEventListener("message", handleMessage);
+    };
   }, []);
+
+  async function saveNewPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (newPassword.length < 8) {
+      setMessage("Use at least 8 characters for your new password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setMessage("The two passwords do not match.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      setSaved(true);
+      setMessage("Your new password has been saved. You can now sign in.");
+      await supabase.auth.signOut();
+    } catch {
+      setMessage("This reset link may have expired. Return to Login and request a fresh link.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (recovery) {
+    const panelStyle = {
+      minHeight: "100dvh",
+      display: "grid",
+      placeItems: "center",
+      padding: 24,
+      color: "#fff6ee",
+      background: "radial-gradient(ellipse at 50% 20%, rgba(255,145,75,.16), transparent 38%), #050308",
+      fontFamily: "system-ui, sans-serif",
+    } as const;
+    const cardStyle = {
+      width: "min(100%, 440px)",
+      padding: 32,
+      border: "1px solid rgba(255,190,130,.28)",
+      borderRadius: 26,
+      background: "rgba(20,12,8,.76)",
+      boxShadow: "0 24px 80px rgba(0,0,0,.5)",
+    } as const;
+    const inputStyle = {
+      width: "100%",
+      padding: 15,
+      borderRadius: 12,
+      border: "1px solid rgba(255,190,130,.3)",
+      background: "rgba(55,32,16,.5)",
+      color: "#fff6ee",
+    } as const;
+
+    return (
+      <main style={panelStyle}>
+        <section style={cardStyle}>
+          <p style={{ color: "#ffb26b", letterSpacing: ".28em", fontSize: 11, textTransform: "uppercase" }}>Univarc · Secure Access</p>
+          <h1 style={{ fontSize: 30, fontWeight: 400, margin: "12px 0" }}>Set a new password</h1>
+          <p style={{ color: "#cdb8a4", lineHeight: 1.6 }}>Choose a new password for your Univarc account. Keep it private.</p>
+          <form onSubmit={saveNewPassword} style={{ display: "grid", gap: 14, marginTop: 24 }}>
+            <label style={{ display: "grid", gap: 8, color: "#cdb8a4", fontSize: 13 }}>
+              New password
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={8}
+                required
+                disabled={saving || saved}
+                style={inputStyle}
+              />
+            </label>
+            <label style={{ display: "grid", gap: 8, color: "#cdb8a4", fontSize: 13 }}>
+              Confirm new password
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                minLength={8}
+                required
+                disabled={saving || saved}
+                style={inputStyle}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={saving || saved}
+              style={{ marginTop: 8, padding: 16, border: 0, borderRadius: 13, background: "linear-gradient(135deg,#e07a35,#f2a65a)", color: "#1a0d05", fontWeight: 700, cursor: "pointer" }}
+            >
+              {saving ? "Saving…" : "Save new password"}
+            </button>
+          </form>
+          {message ? <p role="status" style={{ color: saved ? "#4be3a0" : "#ffb26b", lineHeight: 1.5, marginTop: 18 }}>{message}</p> : null}
+          {saved ? (
+            <button onClick={() => window.location.replace("/login")} style={{ marginTop: 12, padding: "12px 16px", borderRadius: 10, border: "1px solid rgba(255,190,130,.3)", background: "transparent", color: "#ffc48a", cursor: "pointer" }}>
+              Return to login
+            </button>
+          ) : null}
+        </section>
+      </main>
+    );
+  }
+
   return <iframe ref={frame} title="Univarc secure login" src="/univarc-login.html" style={{ position: "fixed", inset: 0, width: "100%", height: "100dvh", border: 0, background: "#050308" }} />;
 }
