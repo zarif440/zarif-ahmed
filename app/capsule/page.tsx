@@ -20,8 +20,8 @@ export default async function CapsulePage() {
     const token=(await cookies()).get("univarc_guest")?.value;
     if(!token) redirect("/login");
     try {
-      const content=await guestAction(token,"content");
-      return <GuestCapsulePage entries={(content.entries||[]).filter((entry:any)=>entry.kind==="capsule")}/>;
+      const [content, assets]=await Promise.all([guestAction(token,"content"),guestAction(token,"assets")]);
+      return <GuestCapsulePage entries={(content.entries||[]).filter((entry:any)=>entry.kind==="capsule")} photos={assets.capsulePhotos||[]}/>;
     } catch { redirect("/login"); }
   }
 
