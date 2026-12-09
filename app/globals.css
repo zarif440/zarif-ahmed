@@ -708,3 +708,14 @@ body{position:relative;isolation:isolate;background:
 .video-library-menu button:hover{background:#ffffff12}
 .video-library-menu button:disabled{opacity:.5}
 @media(prefers-reduced-motion:reduce){.photo-world-stage::before{animation:none}}
+
+
+/* Homepage: top-mounted, clean video feature and top-right logout */
+.future-top-actions{display:flex;align-items:center;gap:18px}
+.future-top-actions form{margin:0}
+.future-top-logout{border:1px solid #8e83b955;border-radius:8px;background:#a58ae912;color:#d9d0f4;padding:10px 13px;font:9px 'DM Mono';letter-spacing:.12em;cursor:pointer;transition:background .2s,border-color .2s}
+.future-top-logout:hover{background:#a58ae929;border-color:#b9a8ed}
+.future-player-top{display:flex;justify-content:center;padding:22px 0 30px}
+.future-player-top .home-video-feature{width:min(100%,900px);max-width:900px;flex:0 1 900px;aspect-ratio:16/9}
+.future-player-top .home-video-feature video{object-fit:contain}
+@media(max-width:700px){.future-top-actions{gap:9px}.future-top-logout{padding:9px 10px;font-size:8px}.future-player-top{padding:16px 0 22px}.future-player-top .home-video-feature{width:100%;aspect-ratio:16/9}}
