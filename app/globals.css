@@ -719,3 +719,13 @@ body{position:relative;isolation:isolate;background:
 .future-player-top .home-video-feature{width:min(100%,900px);max-width:900px;flex:0 1 900px;aspect-ratio:16/9}
 .future-player-top .home-video-feature video{object-fit:contain}
 @media(max-width:700px){.future-top-actions{gap:9px}.future-top-logout{padding:9px 10px;font-size:8px}.future-player-top{padding:16px 0 22px}.future-player-top .home-video-feature{width:100%;aspect-ratio:16/9}}
+
+
+/* Futuristic shared video transport — controls live only in the upload library */
+.video-library-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:13px 15px;border:1px solid #9b8bea3b;border-radius:13px;background:linear-gradient(110deg,#111a2b,#14152a);box-shadow:inset 0 1px #ffffff0b,0 12px 32px #0003}
+.video-control-play{min-width:112px;padding:11px 16px;border:1px solid #b9a8ed70;border-radius:9px;background:linear-gradient(110deg,#c7b8f2,#9ee1d0);color:#0b1020;font:800 10px 'DM Mono';letter-spacing:.1em;cursor:pointer;box-shadow:0 0 22px #a99aff1c}
+.video-speed-control{display:flex;align-items:center;gap:9px;color:#9caac2;font:9px 'DM Mono';letter-spacing:.1em}
+.video-speed-control select{min-width:105px;padding:10px 12px;border:1px solid #8d83bd55;border-radius:8px;background:#090f1c;color:#e8e4ff;font:11px 'DM Mono';outline:none}
+.video-sync-state{margin-left:auto;color:#e3a9a9;font:9px 'DM Mono';letter-spacing:.09em}
+.video-sync-state.is-playing{color:#8ce2c5}
+@media(max-width:650px){.video-library-controls{gap:10px;padding:11px}.video-sync-state{width:100%;margin-left:0}.video-speed-control{flex:1;justify-content:space-between}}
