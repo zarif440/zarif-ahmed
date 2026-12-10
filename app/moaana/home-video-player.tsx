@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const BUCKET = "zarif-videos";
-type Clip = { path: string; name: string; url: string };
+type Clip = { path: string; name: string };
 
 export default function HomeVideoPlayer({ userId }: { userId: string }) {
   const supabase = useMemo(() => createClient(), []);
@@ -12,32 +12,41 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
   const [clips, setClips] = useState<Clip[]>([]);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
+  const [activeUrl, setActiveUrl] = useState<string | null>(null);
+  const [frameReady, setFrameReady] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const progressKey = "zarif-video-progress-" + userId;
   const indexKey = "zarif-video-index-" + userId;
   const playbackKey = "zarif-video-playback-" + userId;
   const lastClipKey = "zarif-video-last-" + userId;
+  const selectedClip = clips[index];
 
+  // Load the playlist immediately, but create a signed URL only for the
+  // selected clip. Signing every file made the home page wait unnecessarily.
   useEffect(() => {
     let active = true;
     async function load() {
+      setReady(false);
       const { data, error } = await supabase.storage.from(BUCKET).list(userId, {
-        limit: 1000, sortBy: { column: "created_at", order: "asc" },
+        limit: 1000,
+        sortBy: { column: "created_at", order: "asc" },
       });
       if (!active) return;
-      if (error) { setReady(true); return; }
-      const items = (data ?? []).filter((x) => x.name && /\.(mp4|webm|mov|m4v)$/i.test(x.name));
-      const signed = await Promise.all(items.map(async (item) => {
-        const path = userId + "/" + item.name;
-        const { data: link } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24);
-        return link?.signedUrl ? { path, name: item.name, url: link.signedUrl } : null;
-      }));
-      if (!active) return;
-      const list = signed.filter((x): x is Clip => !!x);
+      if (error) {
+        setClips([]);
+        setReady(true);
+        return;
+      }
+
+      const list = (data ?? [])
+        .filter((item) => item.name && /\.(mp4|webm|mov|m4v)$/i.test(item.name))
+        .map((item) => ({ path: userId + "/" + item.name, name: item.name }));
+
       setClips(list);
       const selectedName = window.localStorage.getItem(lastClipKey);
       const selectedIndex = list.findIndex((clip) => clip.name === selectedName);
       const savedIndex = Number(window.localStorage.getItem(indexKey) || "0");
+      // If no clip was selected before, show the newest uploaded video.
       setIndex(selectedIndex >= 0 ? selectedIndex : (list.length ? Math.min(Math.max(savedIndex, 0), list.length - 1) : 0));
       setReady(true);
     }
@@ -45,15 +54,30 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     return () => { active = false; };
   }, [supabase, userId, indexKey, lastClipKey]);
 
-  // Detect and skip only a genuinely black opening. The scan is capped so
-  // naturally dark footage is not accidentally trimmed for a long time.
+  // Fetch only the active clip's signed URL, so a large library cannot block playback.
+  useEffect(() => {
+    let active = true;
+    setActiveUrl(null);
+    setFrameReady(false);
+    if (!ready || !selectedClip) return;
+    supabase.storage.from(BUCKET).createSignedUrl(selectedClip.path, 60 * 60 * 24)
+      .then(({ data, error }) => {
+        if (!active) return;
+        setActiveUrl(!error ? data?.signedUrl ?? null : null);
+      })
+      .catch(() => {
+        if (active) setActiveUrl(null);
+      });
+    return () => { active = false; };
+  }, [ready, selectedClip?.path, supabase]);
+
+  // Inspect one opening frame. If it is black, jump straight to 5 seconds
+  // instead of seeking through the video in many tiny steps.
   useEffect(() => {
     const video = videoRef.current;
-    const clip = clips[index];
-    if (!ready || !video || !clip) return;
+    if (!activeUrl || !video) return;
     let cancelled = false;
     let scanning = false;
-    let waitingToPlay = false;
     let probeTime = 0.1;
     let maxScanTime = 0;
     const canvas = document.createElement("canvas");
@@ -63,6 +87,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
 
     const startPlayback = () => {
       if (cancelled) return;
+      setFrameReady(true);
       if (localStorage.getItem(playbackKey) === "paused") {
         video.pause();
         return;
@@ -79,6 +104,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
         startPlayback();
         return;
       }
+
       let isBlack = false;
       try {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -86,22 +112,21 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
         let total = 0;
         let brightPixels = 0;
         for (let i = 0; i < pixels.length; i += 4) {
-          const brightness = (pixels[i] * 0.299) + (pixels[i + 1] * 0.587) + (pixels[i + 2] * 0.114);
+          const brightness = pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114;
           total += brightness;
           if (brightness > 42) brightPixels++;
         }
-        const average = total / (pixels.length / 4);
-        isBlack = average < 16 && brightPixels / (pixels.length / 4) < 0.015;
+        const count = pixels.length / 4;
+        isBlack = total / count < 16 && brightPixels / count < 0.015;
       } catch {
-        // If the browser blocks frame inspection, preserve the original video.
         scanning = false;
         video.removeEventListener("seeked", onSeeked);
         startPlayback();
         return;
       }
 
-      if (isBlack && probeTime + 0.4 <= maxScanTime) {
-        probeTime += 0.4;
+      if (isBlack && probeTime < maxScanTime) {
+        probeTime = probeTime < 5 ? Math.min(5, maxScanTime) : Math.min(probeTime + 0.5, maxScanTime);
         video.currentTime = probeTime;
         return;
       }
@@ -109,32 +134,23 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       scanning = false;
       video.removeEventListener("seeked", onSeeked);
       if (isBlack) {
-        // The clip may simply be dark; do not trim it when no clear image appears.
-        video.currentTime = 0;
-        waitingToPlay = true;
-        video.addEventListener("seeked", playAfterFinalSeek, { once: true });
+        // A naturally dark video should not be trimmed away.
+        video.currentTime = Math.min(0.1, Math.max(0, video.duration - 0.05));
+        video.addEventListener("seeked", startPlayback, { once: true });
       } else {
         startPlayback();
       }
     };
 
-    const playAfterFinalSeek = () => {
-      if (waitingToPlay) {
-        waitingToPlay = false;
-        startPlayback();
-      }
-    };
-
     const onSeeked = () => {
-      if (!scanning || cancelled) return;
-      window.requestAnimationFrame(inspectFrame);
+      if (scanning && !cancelled) window.requestAnimationFrame(inspectFrame);
     };
 
     const beginScan = () => {
       if (cancelled || scanning || !Number.isFinite(video.duration) || video.duration <= 0) return;
       scanning = true;
-      maxScanTime = Math.min(6, Math.max(0.1, video.duration - 0.2));
-      probeTime = Math.min(0.1, Math.max(0, video.duration - 0.05));
+      maxScanTime = Math.min(12, Math.max(0.1, video.duration - 0.05));
+      probeTime = Math.min(0.1, maxScanTime);
       video.pause();
       video.addEventListener("seeked", onSeeked);
       video.currentTime = probeTime;
@@ -142,7 +158,6 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
 
     video.addEventListener("loadedmetadata", beginScan);
     if (video.readyState >= 1) beginScan();
-
     return () => {
       cancelled = true;
       scanning = false;
@@ -150,7 +165,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       video.removeEventListener("seeked", onSeeked);
       video.pause();
     };
-  }, [ready, clips, index, playbackKey]);
+  }, [activeUrl, playbackKey]);
 
   useEffect(() => {
     const syncPlayback = (state?: string) => {
@@ -165,6 +180,10 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === playbackKey) syncPlayback(event.newValue || "playing");
+      if (event.key === lastClipKey && event.newValue) {
+        const nextIndex = clips.findIndex((clip) => clip.name === event.newValue);
+        if (nextIndex >= 0) setIndex(nextIndex);
+      }
     };
     const onShared = (event: Event) => syncPlayback((event as CustomEvent<string>).detail);
     window.addEventListener("storage", onStorage);
@@ -173,13 +192,13 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("zarif-video-playback", onShared);
     };
-  }, [playbackKey]);
+  }, [playbackKey, lastClipKey, clips]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     const save = () => {
-      const clip = clips[index];
+      const clip = selectedClip;
       if (!clip || !Number.isFinite(video.currentTime)) return;
       let progress: Record<string, number> = {};
       try { progress = JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch {}
@@ -204,7 +223,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       document.removeEventListener("visibilitychange", pauseAway);
       window.removeEventListener("pagehide", save);
     };
-  }, [clips, index, progressKey, indexKey, playbackKey]);
+  }, [selectedClip?.path, index, progressKey, indexKey, playbackKey]);
 
   function next() {
     if (!clips.length) return;
@@ -216,11 +235,27 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
 
   return (
     <div className="home-video-feature">
-      {clips.length ? (
+      {selectedClip && activeUrl ? (
         <>
-          <video ref={videoRef} key={clips[index]?.path} src={clips[index]?.url} crossOrigin="anonymous"
-            autoPlay playsInline preload="auto" loop={clips.length === 1} onEnded={next} onError={next}
-            onPlay={() => setNeedsTap(false)} />
+          <video
+            ref={videoRef}
+            key={selectedClip.path}
+            src={activeUrl}
+            crossOrigin="anonymous"
+            autoPlay
+            playsInline
+            preload="auto"
+            loop={clips.length === 1}
+            onEnded={next}
+            onError={() => setNeedsTap(true)}
+            onPlay={() => setNeedsTap(false)}
+            style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
+          />
+          {!frameReady && (
+            <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "radial-gradient(circle at 50% 45%, #18232e, #07090d 72%)", color: "#a9b8c8", fontSize: 12, letterSpacing: "0.12em" }}>
+              PREPARING VIDEO…
+            </div>
+          )}
           {needsTap && <button className="home-video-resume" onClick={() => {
             const video = videoRef.current;
             if (!video) return;
@@ -229,7 +264,9 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
           }}>▶ TAP ONCE TO START WITH SOUND</button>}
           <div className="home-video-caption"><span>YOUR VIDEO LIBRARY</span><b>{index + 1} / {clips.length}</b></div>
         </>
-      ) : <div className="home-video-empty">{ready ? "Add videos in Videos to play them here." : "Loading your videos…"}</div>}
+      ) : (
+        <div className="home-video-empty">{!ready ? "Loading your videos…" : selectedClip ? "Preparing your video…" : "Add videos in Videos to play them here."}</div>
+      )}
     </div>
   );
 }
