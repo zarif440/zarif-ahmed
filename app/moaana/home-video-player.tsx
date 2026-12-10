@@ -45,9 +45,11 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       setClips(list);
       const selectedName = window.localStorage.getItem(lastClipKey);
       const selectedIndex = list.findIndex((clip) => clip.name === selectedName);
-      const savedIndex = Number(window.localStorage.getItem(indexKey) || "0");
-      // If no clip was selected before, show the newest uploaded video.
-      setIndex(selectedIndex >= 0 ? selectedIndex : (list.length ? Math.min(Math.max(savedIndex, 0), list.length - 1) : 0));
+      // Respect the clip chosen on the Videos page. If none was chosen yet,
+      // default to the newest upload rather than the oldest item in the playlist.
+      const nextIndex = selectedIndex >= 0 ? selectedIndex : Math.max(0, list.length - 1);
+      if (list[nextIndex]) window.localStorage.setItem(lastClipKey, list[nextIndex].name);
+      setIndex(nextIndex);
       setReady(true);
     }
     void load();
