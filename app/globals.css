@@ -870,3 +870,10 @@ body{position:relative;isolation:isolate;background:
 .photo-world-stage:has(.photo-world-zoomed){background:radial-gradient(ellipse at 50% 52%,#8c80d52b,transparent 52%)}
 @media(max-width:700px){.photo-world-zoomed{transform:translate(-50%,-50%) translateZ(120px) scale(1.16)!important}}
 @media(prefers-reduced-motion:reduce){.photo-world-frame{transition:none!important}}
+
+
+.video-library-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.video-library-seek{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:10px;flex:1 1 100%;color:#bdb8d5;font:10px 'DM Mono',monospace}
+.video-library-seek input{width:100%;accent-color:#b7a5ff;cursor:pointer}
+.video-library-seek span{font-variant-numeric:tabular-nums;min-width:34px}
+@media(max-width:650px){.video-library-controls{gap:7px}.video-library-seek{gap:7px}}
