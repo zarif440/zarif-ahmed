@@ -32,11 +32,9 @@ export default function NextWorld({ photos, userId }: { photos: Photo[]; userId:
   }, [photos]);
 
   function choose(index: number) {
-    if (index !== active) {
-      setZoomed(false);
-      setActive(index);
-      setMenuOpen(false);
-    }
+    setActive(index);
+    setZoomed(true);
+    setMenuOpen(false);
   }
 
   async function removeActivePhoto() {
@@ -168,10 +166,8 @@ export default function NextWorld({ photos, userId }: { photos: Photo[]; userId:
               type="button"
               key={photo.id}
               className={"photo-world-frame " + slot + (zoomed && offset === 0 ? " photo-world-zoomed" : "")}
-              onClick={() => choose(index)}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                if (index === active) setZoomed(value => !value);
+              onClick={() => {
+                if (index === active && zoomed) setZoomed(false);
                 else choose(index);
               }}
               aria-label={"Show " + photo.title + " in the center"}

@@ -23,6 +23,8 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   const progressKey = "zarif-video-progress-" + userId;
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   async function loadVideos() {
     setLoading(true);
@@ -42,6 +44,24 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     const lastIndex = list.findIndex(x => x.name === last);
     setSelected(lastIndex >= 0 ? lastIndex : 0);
     setLoading(false);
+  }
+
+  useEffect(() => {
+    const update = (event: Event) => {
+      const detail = (event as CustomEvent<{currentTime:number;duration:number;paused:boolean}>).detail;
+      if (!detail) return;
+      setCurrentTime(detail.currentTime || 0);
+      setDuration(detail.duration || 0);
+      setIsPlaying(!detail.paused);
+    };
+    window.addEventListener("zarif-video-time", update);
+    return () => window.removeEventListener("zarif-video-time", update);
+  }, []);
+
+  function formatTime(value: number) {
+    if (!Number.isFinite(value)) return "0:00";
+    const seconds = Math.floor(value);
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   }
 
   useEffect(() => { void loadVideos(); }, [userId]);
@@ -185,6 +205,12 @@ export default function VideoLibrary({ userId }: { userId: string }) {
           <div className="video-library-panel-head"><div><span className="video-library-eyebrow">NOW PLAYING</span><h2>{clips[selected]?.name || "Your video"}</h2></div><span className="video-library-live">✦ PRIVATE</span></div>
           <div className="video-library-player"><div id="persistent-video-library-slot" style={{width:"100%",height:"100%"}} /></div>
           {clips[selected] && <div className="video-library-controls">
+            <button type="button" className="video-control-play" onClick={() => {
+              const next = !isPlaying;
+              window.dispatchEvent(new CustomEvent("zarif-video-playback", { detail: next ? "playing" : "paused" }));
+              window.localStorage.setItem(playbackKey, next ? "playing" : "paused");
+              setIsPlaying(next);
+            }}>{isPlaying ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
             <button type="button" className="video-control-play" onClick={() => window.dispatchEvent(new CustomEvent("zarif-video-stop"))}>■ STOP</button>
             <label className="video-speed-control">PLAYBACK SPEED
               <select value={playbackRate} onChange={event => { const rate=Number(event.target.value); setPlaybackRate(rate); window.dispatchEvent(new CustomEvent("zarif-video-speed",{detail:rate})); }}>
@@ -192,6 +218,15 @@ export default function VideoLibrary({ userId }: { userId: string }) {
               </select>
             </label>
             <span className="video-sync-state is-playing">● ONE PLAYER · SAME TIMELINE</span>
+            <div className="video-library-seek">
+              <span>{formatTime(currentTime)}</span>
+              <input aria-label="Seek video timeline" type="range" min="0" max={Math.max(duration, 0)} step="0.1" value={Math.min(currentTime, duration || currentTime)} onChange={event => {
+                const time = Number(event.target.value);
+                setCurrentTime(time);
+                window.dispatchEvent(new CustomEvent("zarif-video-seek", { detail: time }));
+              }} />
+              <span>{formatTime(duration)}</span>
+            </div>
           </div>}
           {message && <p className="video-library-message" role="status">{message}</p>}
           <div className="video-library-actions">

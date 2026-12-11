@@ -15,6 +15,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
       setPosition(null);
       return;
     }
+
     let frame = 0;
     const measure = () => {
       cancelAnimationFrame(frame);
@@ -22,18 +23,24 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
         const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
         if (!slot) return;
         const rect = slot.getBoundingClientRect();
-        setPosition({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
+        // Use document coordinates and absolute positioning so the player scrolls
+        // naturally with its page instead of chasing the scroll position as a fixed layer.
+        setPosition({
+          top: rect.top + window.scrollY,
+          left: rect.left + window.scrollX,
+          width: rect.width,
+          height: rect.height,
+        });
       });
     };
+
     measure();
-    window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);
     const observer = new ResizeObserver(measure);
     const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
     if (slot) observer.observe(slot);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", measure, true);
       window.removeEventListener("resize", measure);
       observer.disconnect();
     };
@@ -46,10 +53,10 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
       className="persistent-video-host"
       aria-label="Persistent home video"
       style={visible ? {
-        position: "fixed", top: position.top, left: position.left,
+        position: "absolute", top: position.top, left: position.left,
         width: position.width, height: position.height, zIndex: 8,
       } : {
-        position: "fixed", top: 0, left: -10000, width: 1, height: 1,
+        position: "absolute", top: 0, left: -10000, width: 1, height: 1,
         opacity: 0, pointerEvents: "none", zIndex: -1,
       }}
     >

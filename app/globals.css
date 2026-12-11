@@ -858,3 +858,22 @@ body{position:relative;isolation:isolate;background:
 .persistent-video-host{box-sizing:border-box}
 .persistent-video-host .persistent-home-video{width:100%;height:100%;max-width:none;aspect-ratio:auto;flex:none}
 #persistent-home-video-slot{pointer-events:none}
+
+
+/* Stable document-positioned shared player: no scroll-chasing/floating jitter. */
+.persistent-video-host{will-change:auto;contain:layout paint}
+.persistent-video-host .persistent-home-video{display:block}
+
+/* Smooth single-tap photo focus on the 3D gallery. */
+.photo-world-frame{will-change:transform,left,top;transition:left .72s cubic-bezier(.22,.75,.2,1),top .72s cubic-bezier(.22,.75,.2,1),transform .72s cubic-bezier(.22,.75,.2,1),opacity .45s ease,filter .45s ease,box-shadow .45s ease}
+.photo-world-zoomed{transform:translate(-50%,-50%) translateZ(180px) scale(1.28)!important;animation:none!important;filter:brightness(1.08) saturate(1.05);cursor:zoom-out}
+.photo-world-stage:has(.photo-world-zoomed){background:radial-gradient(ellipse at 50% 52%,#8c80d52b,transparent 52%)}
+@media(max-width:700px){.photo-world-zoomed{transform:translate(-50%,-50%) translateZ(120px) scale(1.16)!important}}
+@media(prefers-reduced-motion:reduce){.photo-world-frame{transition:none!important}}
+
+
+.video-library-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.video-library-seek{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:10px;flex:1 1 100%;color:#bdb8d5;font:10px 'DM Mono',monospace}
+.video-library-seek input{width:100%;accent-color:#b7a5ff;cursor:pointer}
+.video-library-seek span{font-variant-numeric:tabular-nums;min-width:34px}
+@media(max-width:650px){.video-library-controls{gap:7px}.video-library-seek{gap:7px}}
