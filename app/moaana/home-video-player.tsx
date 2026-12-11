@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 const BUCKET = "zarif-videos";
 type Clip = { path: string; name: string };
 
-export default function HomeVideoPlayer({ userId }: { userId: string }) {
+export default function HomeVideoPlayer({ userId, showControls = false }: { userId: string; showControls?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [clips, setClips] = useState<Clip[]>([]);
@@ -193,13 +193,17 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       const nextIndex = clips.findIndex((clip) => clip.name === name);
       if (nextIndex >= 0) setIndex(nextIndex);
     };
+    const onSpeed = (event: Event) => { const rate = Number((event as CustomEvent<number>).detail); if (videoRef.current && Number.isFinite(rate)) videoRef.current.playbackRate = rate; };
+    const onStop = () => { const video = videoRef.current; if (!video) return; video.pause(); video.currentTime = 0; localStorage.setItem(playbackKey, "paused"); };
+    window.addEventListener("zarif-video-speed", onSpeed);
+    window.addEventListener("zarif-video-stop", onStop);
     window.addEventListener("storage", onStorage);
     window.addEventListener("zarif-video-playback", onShared);
     window.addEventListener("zarif-video-selected", onSelected);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("zarif-video-playback", onShared);
-      window.removeEventListener("zarif-video-selected", onSelected);
+      window.removeEventListener("zarif-video-selected", onSelected);\n      window.removeEventListener("zarif-video-speed", onSpeed);\n      window.removeEventListener("zarif-video-stop", onStop);
     };
   }, [playbackKey, lastClipKey, clips]);
 
@@ -257,7 +261,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
             loop={clips.length === 1}
             onEnded={next}
             onError={() => { setFrameReady(true); setNeedsTap(true); }}
-            onPlay={() => setNeedsTap(false)}
+            onPlay={() => { setNeedsTap(false); localStorage.setItem(playbackKey, "playing"); }}\n            onPause={() => { if (videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
             style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
           />
           {!frameReady && (
