@@ -217,7 +217,6 @@ export default function VideoLibrary({ userId }: { userId: string }) {
               window.localStorage.setItem(playbackKey, "paused");
               window.dispatchEvent(new CustomEvent("zarif-video-stop"));
               setIsPlaying(false);
-              setCurrentTime(0);
             }}>■ STOP</button>
             <label className="video-speed-control">PLAYBACK SPEED
               <select value={playbackRate} onChange={event => { const rate=Number(event.target.value); setPlaybackRate(rate); window.dispatchEvent(new CustomEvent("zarif-video-speed",{detail:rate})); }}>
