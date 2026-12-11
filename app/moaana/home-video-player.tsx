@@ -203,7 +203,9 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("zarif-video-playback", onShared);
-      window.removeEventListener("zarif-video-selected", onSelected);\n      window.removeEventListener("zarif-video-speed", onSpeed);\n      window.removeEventListener("zarif-video-stop", onStop);
+      window.removeEventListener("zarif-video-selected", onSelected);
+      window.removeEventListener("zarif-video-speed", onSpeed);
+      window.removeEventListener("zarif-video-stop", onStop);
     };
   }, [playbackKey, lastClipKey, clips]);
 
@@ -256,12 +258,13 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
             src={activeUrl}
             autoPlay
             playsInline
-            controls
+            controls={showControls}
             preload="metadata"
             loop={clips.length === 1}
             onEnded={next}
             onError={() => { setFrameReady(true); setNeedsTap(true); }}
-            onPlay={() => { setNeedsTap(false); localStorage.setItem(playbackKey, "playing"); }}\n            onPause={() => { if (videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
+            onPlay={() => { setNeedsTap(false); localStorage.setItem(playbackKey, "playing"); }}
+            onPause={() => { if (videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
             style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
           />
           {!frameReady && (
