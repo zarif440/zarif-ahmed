@@ -37,7 +37,6 @@ export default async function Home() {
         <header className="future-topbar"><div><span className="future-live-dot" /> PERSONAL SYSTEM <span className="future-top-sep">/</span> OVERVIEW</div><div className="future-top-actions"><div className="future-user"><span>ZA</span><div>YOUR UNIVERSE<small>MEMBER SPACE</small></div></div><form action={signOut}><button className="future-top-logout">LOG OUT ↗</button></form></div></header>
         <div className="future-player-top"><div id="persistent-home-video-slot" className="home-video-feature" aria-hidden="true" /></div>
         <div className="future-stats"><article><span>MEMORIES STORED</span><strong>{String(memories.length).padStart(2,"0")}</strong><small>Moments in your archive</small></article><article><span>TIME CAPSULE</span><strong>02</strong><small>Space to write to the future</small></article><article><span>VIDEO LIBRARY</span><strong>▶</strong><small>Your saved clips</small></article><article><span>YOUR STATUS</span><strong className="future-online">ONLINE</strong><small>Private universe active</small></article></div>
-        <div className="future-section-head"><div><span className="future-kicker">EXPLORE YOUR WORLD</span><h2>Choose your next space.</h2></div><span className="future-index">01 — 04 / SPACES</span></div>
       </section>
     </main>
   );
