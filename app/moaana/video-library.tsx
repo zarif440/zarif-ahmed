@@ -46,6 +46,14 @@ export default function VideoLibrary({ userId }: { userId: string }) {
 
   useEffect(() => { void loadVideos(); }, [userId]);
 
+  // Keep the homepage player in sync with the selected item, including same-tab navigation.
+  useEffect(() => {
+    const clip = clips[selected];
+    if (!clip) return;
+    window.localStorage.setItem(lastClipKey, clip.name);
+    window.dispatchEvent(new CustomEvent("zarif-video-selected", { detail: clip.name }));
+  }, [clips, selected, lastClipKey]);
+
   useEffect(() => {
     const player = videoRef.current;
     if (!player || !clips[selected]) return;
@@ -198,7 +206,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
           <div className="video-library-list">
             <div className="video-library-list-title">PLAYLIST <span>{clips.length} VIDEOS</span></div>
             {clips.map((clip, index) => <div className={"video-library-row" + (index === selected ? " is-playing" : "")} key={clip.path}>
-              <button className="video-library-row-play" onClick={() => { setSelected(index); window.localStorage.setItem(lastClipKey, clip.name); }}><span>{index === selected ? "♫" : "▶"}</span><b>{clip.name}</b></button>
+              <button className="video-library-row-play" onClick={() => { setSelected(index); window.localStorage.setItem(lastClipKey, clip.name); window.dispatchEvent(new CustomEvent("zarif-video-selected", { detail: clip.name })); }}><span>{index === selected ? "♫" : "▶"}</span><b>{clip.name}</b></button>
               <div className="video-library-menu-wrap">
                 <button className="video-library-dots" aria-label="Video options" onClick={() => setOpenMenu(openMenu === clip.path ? null : clip.path)}>⋮</button>
                 {openMenu === clip.path && <div className="video-library-menu"><button onClick={() => deleteVideo(clip)} disabled={deleting === clip.path}>{deleting === clip.path ? "Deleting…" : "Delete video"}</button></div>}
