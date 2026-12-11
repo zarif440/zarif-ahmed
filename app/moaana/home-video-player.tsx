@@ -73,22 +73,20 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     return () => { active = false; };
   }, [ready, selectedClip?.path, supabase]);
 
-  // Inspect one opening frame. If it is black, jump straight to 5 seconds
-  // instead of seeking through the video in many tiny steps.
+  // Restore the exact saved position after the selected media has metadata.
+  // This single persistent video element is the source of truth for both pages.
   useEffect(() => {
     const video = videoRef.current;
-    if (!activeUrl || !video) return;
+    if (!video || !activeUrl) return;
     let cancelled = false;
-    let scanning = false;
-    let probeTime = 0.1;
-    let maxScanTime = 0;
-    const canvas = document.createElement("canvas");
-    canvas.width = 32;
-    canvas.height = 18;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-
-    const startPlayback = () => {
+    const onMetadata = () => {
       if (cancelled) return;
+      let saved: Record<string, number> = {};
+      try { saved = JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch {}
+      const savedTime = Number(saved[selectedClip?.path || ""] || 0);
+      if (Number.isFinite(savedTime) && savedTime > 0 && savedTime < (video.duration || Infinity)) {
+        video.currentTime = savedTime;
+      }
       setFrameReady(true);
       if (localStorage.getItem(playbackKey) === "paused") {
         video.pause();
@@ -97,81 +95,17 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       const attempt = video.play();
       if (attempt) attempt.then(() => setNeedsTap(false)).catch(() => setNeedsTap(true));
     };
-
-    const inspectFrame = () => {
-      if (cancelled || !scanning) return;
-      if (!context) {
-        scanning = false;
-        video.removeEventListener("seeked", onSeeked);
-        startPlayback();
-        return;
-      }
-
-      let isBlack = false;
-      try {
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let total = 0;
-        let brightPixels = 0;
-        for (let i = 0; i < pixels.length; i += 4) {
-          const brightness = pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114;
-          total += brightness;
-          if (brightness > 42) brightPixels++;
-        }
-        const count = pixels.length / 4;
-        isBlack = total / count < 16 && brightPixels / count < 0.015;
-      } catch {
-        scanning = false;
-        video.removeEventListener("seeked", onSeeked);
-        startPlayback();
-        return;
-      }
-
-      if (isBlack && probeTime < maxScanTime) {
-        probeTime = probeTime < 5 ? Math.min(5, maxScanTime) : Math.min(probeTime + 0.5, maxScanTime);
-        video.currentTime = probeTime;
-        return;
-      }
-
-      scanning = false;
-      video.removeEventListener("seeked", onSeeked);
-      if (isBlack) {
-        // A naturally dark video should not be trimmed away.
-        video.currentTime = Math.min(0.1, Math.max(0, video.duration - 0.05));
-        video.addEventListener("seeked", startPlayback, { once: true });
-      } else {
-        startPlayback();
-      }
-    };
-
-    const onSeeked = () => {
-      if (scanning && !cancelled) window.requestAnimationFrame(inspectFrame);
-    };
-
-    const beginScan = () => {
-      if (cancelled || scanning || !Number.isFinite(video.duration) || video.duration <= 0) return;
-      scanning = true;
-      maxScanTime = Math.min(12, Math.max(0.1, video.duration - 0.05));
-      probeTime = Math.min(0.1, maxScanTime);
-      video.pause();
-      video.addEventListener("seeked", onSeeked);
-      video.currentTime = probeTime;
-    };
-
-    video.addEventListener("loadedmetadata", beginScan);
-    if (video.readyState >= 1) beginScan();
+    video.addEventListener("loadedmetadata", onMetadata);
+    if (video.readyState >= 1) onMetadata();
     return () => {
       cancelled = true;
-      scanning = false;
-      video.removeEventListener("loadedmetadata", beginScan);
-      video.removeEventListener("seeked", onSeeked);
-      video.pause();
+      video.removeEventListener("loadedmetadata", onMetadata);
     };
-  }, [activeUrl, playbackKey]);
+  }, [activeUrl, progressKey, playbackKey, selectedClip?.path]);
 
   useEffect(() => {
+    const video = videoRef.current;
     const syncPlayback = (state?: string) => {
-      const video = videoRef.current;
       if (!video) return;
       const nextState = state || localStorage.getItem(playbackKey) || "playing";
       if (nextState === "paused") video.pause();
@@ -193,19 +127,44 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       const nextIndex = clips.findIndex((clip) => clip.name === name);
       if (nextIndex >= 0) setIndex(nextIndex);
     };
-    const onSpeed = (event: Event) => { const rate = Number((event as CustomEvent<number>).detail); if (videoRef.current && Number.isFinite(rate)) videoRef.current.playbackRate = rate; };
-    const onStop = () => { const video = videoRef.current; if (!video) return; video.pause(); video.currentTime = 0; localStorage.setItem(playbackKey, "paused"); };
+    const onSpeed = (event: Event) => {
+      const rate = Number((event as CustomEvent<number>).detail);
+      if (video && Number.isFinite(rate)) video.playbackRate = rate;
+    };
+    const onSeek = (event: Event) => {
+      const time = Number((event as CustomEvent<number>).detail);
+      if (video && Number.isFinite(time) && video.duration) video.currentTime = Math.max(0, Math.min(time, video.duration));
+    };
+    const onStop = () => {
+      if (!video) return;
+      video.pause();
+      video.currentTime = 0;
+      localStorage.setItem(playbackKey, "paused");
+      window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: 0, duration: video.duration || 0, paused: true } }));
+    };
+    const publishTime = () => {
+      if (!video) return;
+      window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: video.currentTime, duration: video.duration || 0, paused: video.paused } }));
+    };
     window.addEventListener("zarif-video-speed", onSpeed);
+    window.addEventListener("zarif-video-seek", onSeek);
     window.addEventListener("zarif-video-stop", onStop);
     window.addEventListener("storage", onStorage);
     window.addEventListener("zarif-video-playback", onShared);
     window.addEventListener("zarif-video-selected", onSelected);
+    video?.addEventListener("timeupdate", publishTime);
+    video?.addEventListener("play", publishTime);
+    video?.addEventListener("pause", publishTime);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("zarif-video-playback", onShared);
       window.removeEventListener("zarif-video-selected", onSelected);
       window.removeEventListener("zarif-video-speed", onSpeed);
+      window.removeEventListener("zarif-video-seek", onSeek);
       window.removeEventListener("zarif-video-stop", onStop);
+      video?.removeEventListener("timeupdate", publishTime);
+      video?.removeEventListener("play", publishTime);
+      video?.removeEventListener("pause", publishTime);
     };
   }, [playbackKey, lastClipKey, clips]);
 
