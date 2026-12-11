@@ -19,7 +19,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const slot = document.getElementById("persistent-home-video-slot");
+        const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
         if (!slot) return;
         const rect = slot.getBoundingClientRect();
         setPosition({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
@@ -29,7 +29,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
     window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);
     const observer = new ResizeObserver(measure);
-    const slot = document.getElementById("persistent-home-video-slot");
+    const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
     if (slot) observer.observe(slot);
     return () => {
       cancelAnimationFrame(frame);
@@ -53,7 +53,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
         opacity: 0, pointerEvents: "none", zIndex: -1,
       }}
     >
-      <HomeVideoPlayer userId={userId} />
+      <HomeVideoPlayer userId={userId} showControls={pathname === "/moaana"} />
     </div>
   );
 }
