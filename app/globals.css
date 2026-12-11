@@ -877,3 +877,19 @@ body{position:relative;isolation:isolate;background:
 .video-library-seek input{width:100%;accent-color:#b7a5ff;cursor:pointer}
 .video-library-seek span{font-variant-numeric:tabular-nums;min-width:34px}
 @media(max-width:650px){.video-library-controls{gap:7px}.video-library-seek{gap:7px}}
+
+
+/* Shared player: one consistent monitor frame on both pages, with no duplicate screen fill. */
+.persistent-video-host{overflow:hidden;border:1px solid #ffffff30;border-radius:15px;background:transparent;box-shadow:0 18px 52px #0007}
+.persistent-video-host .home-video-feature{width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;aspect-ratio:auto!important;flex:none!important;margin:0!important;border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
+.persistent-video-host .home-video-feature video{display:block;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:transparent!important}
+.video-library-player{position:relative;isolation:isolate}
+.video-library-player #persistent-video-library-slot{position:relative;width:100%;height:100%;min-height:240px}
+
+/* Subtle falling stars over the existing 3D gallery galaxy background. */
+.photo-world-page{isolation:isolate}
+.photo-world-page::before,.photo-world-page::after{content:"";position:absolute;inset:-35% -15%;z-index:1;pointer-events:none;opacity:.55;background-repeat:repeat;background-size:320px 420px;background-image:radial-gradient(1px 1px at 24px 42px,#ffffff 98%,transparent),radial-gradient(1px 1px at 138px 190px,#c9d8ff 98%,transparent),radial-gradient(1.5px 1.5px at 264px 310px,#ffffff 98%,transparent),linear-gradient(115deg,transparent 0 49.7%,#b9c9ff55 49.9%,transparent 50.2%);animation:galleryStarFall 22s linear infinite}
+.photo-world-page::after{opacity:.28;background-size:470px 560px;background-position:110px 70px;animation-duration:34s;animation-delay:-13s;filter:blur(.25px)}
+.photo-world-topbar,.photo-world-actions,.photo-world-stage,.photo-world-upload-note{position:relative;z-index:2}
+@keyframes galleryStarFall{from{transform:translate3d(0,-12%,0)}to{transform:translate3d(-5%,28%,0)}}
+@media(prefers-reduced-motion:reduce){.photo-world-page::before,.photo-world-page::after{animation:none!important}}
