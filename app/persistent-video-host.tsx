@@ -18,6 +18,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
 
     let frame = 0;
     let resizeObserver: ResizeObserver | null = null;
+    let observedSlot: Element | null = null;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -40,9 +41,12 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
             ? current
             : next
         );
-        if (resizeObserver) resizeObserver.disconnect();
-        resizeObserver = new ResizeObserver(measure);
-        resizeObserver.observe(slot);
+        if (observedSlot !== slot) {
+          resizeObserver?.disconnect();
+          resizeObserver = new ResizeObserver(measure);
+          resizeObserver.observe(slot);
+          observedSlot = slot;
+        }
       });
     };
 
