@@ -852,3 +852,9 @@ body{position:relative;isolation:isolate;background:
 .photo-lightbox-content img{display:block;max-width:94vw;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 25px 80px #000c}
 .photo-lightbox-content p{margin:0;color:#ece9f5;font:10px 'DM Mono';letter-spacing:.1em;text-align:center}
 @media(max-width:650px){.photo-grid-zoom-button img{height:135px}.photo-grid-zoom-hint{font-size:6px}.photo-lightbox{padding:12px}.photo-lightbox-content img{max-width:96vw;max-height:84vh}}
+
+
+/* Keep the same video element mounted across App Router page changes. */
+.persistent-video-host{box-sizing:border-box}
+.persistent-video-host .persistent-home-video{width:100%;height:100%;max-width:none;aspect-ratio:auto;flex:none}
+#persistent-home-video-slot{pointer-events:none}
