@@ -21,8 +21,13 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
   const lastClipKey = "zarif-video-last-" + userId;
   const selectedClip = clips[index];
 
-  // Load the playlist immediately, but create a signed URL only for the
-  // selected clip. Signing every file made the home page wait unnecessarily.
+  // A fresh login starts playback again, even if Stop was used before logout.
+  // Stop still pauses both pages for the remainder of the current login session.
+  useEffect(() => {
+    window.localStorage.setItem(playbackKey, "playing");
+  }, [playbackKey]);
+
+  // Load the playlist immediately, but create a signed URL only for the selected clip.
   useEffect(() => {
     let active = true;
     async function load() {
@@ -37,16 +42,12 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
         setReady(true);
         return;
       }
-
       const list = (data ?? [])
         .filter((item) => item.name && /\.(mp4|webm|mov|m4v)$/i.test(item.name))
         .map((item) => ({ path: userId + "/" + item.name, name: item.name }));
-
       setClips(list);
       const selectedName = window.localStorage.getItem(lastClipKey);
       const selectedIndex = list.findIndex((clip) => clip.name === selectedName);
-      // Respect the clip chosen on the Videos page. If none was chosen yet,
-      // default to the newest upload rather than the oldest item in the playlist.
       const nextIndex = selectedIndex >= 0 ? selectedIndex : Math.max(0, list.length - 1);
       if (list[nextIndex]) window.localStorage.setItem(lastClipKey, list[nextIndex].name);
       setIndex(nextIndex);
@@ -56,7 +57,6 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     return () => { active = false; };
   }, [supabase, userId, indexKey, lastClipKey]);
 
-  // Fetch only the active clip's signed URL, so a large library cannot block playback.
   useEffect(() => {
     let active = true;
     setActiveUrl(null);
@@ -73,8 +73,6 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     return () => { active = false; };
   }, [ready, selectedClip?.path, supabase]);
 
-  // Restore the exact saved position after the selected media has metadata.
-  // This single persistent video element is the source of truth for both pages.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !activeUrl) return;

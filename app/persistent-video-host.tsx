@@ -17,32 +17,50 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
     }
 
     let frame = 0;
+    let resizeObserver: ResizeObserver | null = null;
+    let observedSlot: Element | null = null;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
+        const slotId = pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot";
+        const slot = document.getElementById(slotId);
         if (!slot) return;
         const rect = slot.getBoundingClientRect();
-        // Use document coordinates and absolute positioning so the player scrolls
-        // naturally with its page instead of chasing the scroll position as a fixed layer.
-        setPosition({
+        const next = {
           top: rect.top + window.scrollY,
           left: rect.left + window.scrollX,
           width: rect.width,
           height: rect.height,
-        });
+        };
+        setPosition(current =>
+          current &&
+          Math.abs(current.top - next.top) < 0.5 &&
+          Math.abs(current.left - next.left) < 0.5 &&
+          Math.abs(current.width - next.width) < 0.5 &&
+          Math.abs(current.height - next.height) < 0.5
+            ? current
+            : next
+        );
+        if (observedSlot !== slot) {
+          resizeObserver?.disconnect();
+          resizeObserver = new ResizeObserver(measure);
+          resizeObserver.observe(slot);
+          observedSlot = slot;
+        }
       });
     };
 
     measure();
+    const mutations = new MutationObserver(measure);
+    mutations.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", measure);
-    const observer = new ResizeObserver(measure);
-    const slot = document.getElementById(pathname === "/moaana" ? "persistent-video-library-slot" : "persistent-home-video-slot");
-    if (slot) observer.observe(slot);
+    window.addEventListener("orientationchange", measure);
     return () => {
       cancelAnimationFrame(frame);
+      mutations.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", measure);
-      observer.disconnect();
+      window.removeEventListener("orientationchange", measure);
     };
   }, [pathname, userId]);
 
@@ -51,13 +69,23 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
   return (
     <div
       className="persistent-video-host"
-      aria-label="Persistent home video"
+      aria-label="Persistent video player"
       style={visible ? {
-        position: "absolute", top: position.top, left: position.left,
-        width: position.width, height: position.height, zIndex: 8,
+        position: "absolute",
+        top: position.top,
+        left: position.left,
+        width: position.width,
+        height: position.height,
+        zIndex: 8,
       } : {
-        position: "absolute", top: 0, left: -10000, width: 1, height: 1,
-        opacity: 0, pointerEvents: "none", zIndex: -1,
+        position: "absolute",
+        top: 0,
+        left: -10000,
+        width: 1,
+        height: 1,
+        opacity: 0,
+        pointerEvents: "none",
+        zIndex: -1,
       }}
     >
       <HomeVideoPlayer userId={userId} showControls={pathname === "/moaana"} />

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -196,8 +198,8 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   return (
     <main className="video-library-page">
       <header className="video-library-top">
-        <a href="/" className="video-library-brand"><span>✦</span> ZARIF / PERSONAL UNIVERSE</a>
-        <a className="video-library-back" href="/">← BACK / HOME</a>
+        <Link href="/" className="video-library-brand"><span>✦</span> ZARIF / PERSONAL UNIVERSE</Link>
+        <Link className="video-library-back" href="/">← BACK / HOME</Link>
       </header>
       <section className="video-library-content">
         <div className="video-library-heading"><div className="video-library-eyebrow">YOUR PRIVATE COLLECTION</div><h1>Your <em>videos.</em></h1></div>
@@ -245,7 +247,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
             </div>)}
           </div>
         </section>
-        <footer className="video-library-footer"><a href="/">← BACK TO HOME</a><span>YOUR VIDEOS · YOUR SPACE</span></footer>
+        <footer className="video-library-footer"><Link href="/">← BACK TO HOME</Link><span>YOUR VIDEOS · YOUR SPACE</span></footer>
       </section>
     </main>
   );
