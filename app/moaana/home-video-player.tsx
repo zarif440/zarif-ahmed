@@ -243,13 +243,13 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
             ref={videoRef}
             key={selectedClip.path}
             src={activeUrl}
-            crossOrigin="anonymous"
             autoPlay
             playsInline
-            preload="auto"
+            controls
+            preload="metadata"
             loop={clips.length === 1}
             onEnded={next}
-            onError={() => setNeedsTap(true)}
+            onError={() => { setFrameReady(true); setNeedsTap(true); }}
             onPlay={() => setNeedsTap(false)}
             style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
           />
