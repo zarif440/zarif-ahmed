@@ -134,11 +134,12 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       if (video && Number.isFinite(time) && video.duration) video.currentTime = Math.max(0, Math.min(time, video.duration));
     };
     const onStop = () => {
+      // Stop pauses the shared player at its current position; it does not rewind.
+      localStorage.setItem(playbackKey, "paused");
       if (!video) return;
       video.pause();
-      video.currentTime = 0;
-      localStorage.setItem(playbackKey, "paused");
-      window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: 0, duration: video.duration || 0, paused: true } }));
+      window.dispatchEvent(new CustomEvent("zarif-video-playback", { detail: "paused" }));
+      window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: video.currentTime, duration: video.duration || 0, paused: true } }));
     };
     const publishTime = () => {
       if (!video) return;
