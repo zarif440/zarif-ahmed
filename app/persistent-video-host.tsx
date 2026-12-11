@@ -11,7 +11,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
   const [position, setPosition] = useState<Position | null>(null);
 
   useEffect(() => {
-    if (pathname !== "/" || !userId) {
+    if ((pathname !== "/" && pathname !== "/moaana") || !userId) {
       setPosition(null);
       return;
     }
@@ -40,7 +40,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
   }, [pathname, userId]);
 
   if (!userId) return null;
-  const visible = pathname === "/" && position;
+  const visible = (pathname === "/" || pathname === "/moaana") && position;
   return (
     <div
       className="persistent-video-host"
