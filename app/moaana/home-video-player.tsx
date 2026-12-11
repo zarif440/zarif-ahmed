@@ -188,11 +188,18 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
       }
     };
     const onShared = (event: Event) => syncPlayback((event as CustomEvent<string>).detail);
+    const onSelected = (event: Event) => {
+      const name = (event as CustomEvent<string>).detail;
+      const nextIndex = clips.findIndex((clip) => clip.name === name);
+      if (nextIndex >= 0) setIndex(nextIndex);
+    };
     window.addEventListener("storage", onStorage);
     window.addEventListener("zarif-video-playback", onShared);
+    window.addEventListener("zarif-video-selected", onSelected);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("zarif-video-playback", onShared);
+      window.removeEventListener("zarif-video-selected", onSelected);
     };
   }, [playbackKey, lastClipKey, clips]);
 
@@ -236,7 +243,7 @@ export default function HomeVideoPlayer({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="home-video-feature">
+    <div className="home-video-feature persistent-home-video" style={{ width: "100%", height: "100%", maxWidth: "none", aspectRatio: "auto", flex: "none" }}>
       {selectedClip && activeUrl ? (
         <>
           <video
