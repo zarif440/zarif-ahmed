@@ -183,19 +183,15 @@ export default function VideoLibrary({ userId }: { userId: string }) {
         <div className="video-library-heading"><div className="video-library-eyebrow">YOUR PRIVATE COLLECTION</div><h1>Your <em>videos.</em></h1></div>
         <section className="video-library-panel">
           <div className="video-library-panel-head"><div><span className="video-library-eyebrow">NOW PLAYING</span><h2>{clips[selected]?.name || "Your video"}</h2></div><span className="video-library-live">✦ PRIVATE</span></div>
-          <div className="video-library-player">
-            {loading ? <div className="video-library-empty"><span>◌</span><strong>Loading videos…</strong></div> :
-              clips[selected] ? <video key={clips[selected].path} ref={videoRef} src={clips[selected].url} playsInline preload="metadata" onPlay={() => broadcastPlayback(true)} onPause={() => { saveVideoProgress(); broadcastPlayback(false); }} onTimeUpdate={saveVideoProgress} onEnded={playNext} onError={() => setMessage("This video could not be played. Try MP4.")}/> :
-              <div className="video-library-empty"><span>▶</span><strong>No videos added yet</strong><small>Select Add Video to upload your first clip.</small></div>}
-          </div>
+          <div className="video-library-player"><div id="persistent-video-library-slot" style={{width:"100%",height:"100%"}} /></div>
           {clips[selected] && <div className="video-library-controls">
-            <button type="button" className="video-control-play" onClick={() => void togglePlayback()}>{isPlaying ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
+            <button type="button" className="video-control-play" onClick={() => window.dispatchEvent(new CustomEvent("zarif-video-stop"))}>■ STOP</button>
             <label className="video-speed-control">PLAYBACK SPEED
-              <select value={playbackRate} onChange={event => changeSpeed(event.target.value)}>
+              <select value={playbackRate} onChange={event => { const rate=Number(event.target.value); setPlaybackRate(rate); window.dispatchEvent(new CustomEvent("zarif-video-speed",{detail:rate})); }}>
                 <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1× NORMAL</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
               </select>
             </label>
-            <span className={"video-sync-state" + (isPlaying ? " is-playing" : "")}>{isPlaying ? "● PLAYING · SYNCED" : "● PAUSED · SYNCED"}</span>
+            <span className="video-sync-state is-playing">● ONE PLAYER · SAME TIMELINE</span>
           </div>}
           {message && <p className="video-library-message" role="status">{message}</p>}
           <div className="video-library-actions">
