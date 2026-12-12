@@ -940,3 +940,12 @@ body{position:relative;isolation:isolate;background:
     border-radius: 12px;
   }
 }
+
+
+/* Shared video controls: clear touch targets and responsive volume slider. */
+.video-control-next{min-height:38px;padding:0 13px;border:1px solid #b8a7e866;border-radius:8px;background:#b8a7e81a;color:#e8ddff;font:700 9px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
+.video-control-next:hover{background:#b8a7e833;border-color:#cbbcff}
+.video-volume-control{display:flex;align-items:center;gap:8px;color:#aeb8ca;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.video-volume-control input{width:100px;max-width:24vw;accent-color:#b7a5ff;cursor:pointer}
+.video-volume-control span{min-width:30px;color:#e6e0f5;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.video-control-next{min-height:36px;padding:0 10px;font-size:8px}.video-volume-control{flex:1 1 100%;justify-content:flex-start}.video-volume-control input{flex:1;max-width:none}}
