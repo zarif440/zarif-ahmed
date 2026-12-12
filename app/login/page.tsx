@@ -72,23 +72,6 @@ export default function LoginPage() {
         } catch {
           send(false, "Connection problem while requesting the reset email. Please try again.");
         }
-      } else if (event.data.action === "guest") {
-        try {
-          const response = await fetch("/api/guest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code: String(event.data.code || "") }),
-          });
-          const data = await response.json();
-          if (!response.ok || !data.ok) {
-            send(false, data.message || "Invalid or already-used guest code.");
-            return;
-          }
-          send(true, "Guest access granted.");
-          window.location.replace("/");
-        } catch {
-          send(false, "Guest access service is unavailable.");
-        }
       }
     };
 
