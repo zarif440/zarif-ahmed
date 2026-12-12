@@ -18,7 +18,6 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const supabase = useMemo(() => createClient(), []);
   const lastClipKey = "zarif-video-last-" + userId;
   const playbackKey = "zarif-video-playback-" + userId;
@@ -27,6 +26,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   const [playbackRate, setPlaybackRate] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
 
   async function loadVideos() {
     setLoading(true);
@@ -66,7 +66,11 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   }
 
-  useEffect(() => { void loadVideos(); }, [userId]);
+  useEffect(() => {
+    const saved = Number(window.localStorage.getItem("zarif-video-volume") ?? "1");
+    if (Number.isFinite(saved)) setVolume(Math.max(0, Math.min(1, saved)));
+    void loadVideos();
+  }, [userId]);
 
   // Keep the homepage player in sync with the selected item, including same-tab navigation.
   useEffect(() => {
@@ -76,47 +80,10 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     window.dispatchEvent(new CustomEvent("zarif-video-selected", { detail: clip.name }));
   }, [clips, selected, lastClipKey]);
 
-  useEffect(() => {
-    const player = videoRef.current;
-    if (!player || !clips[selected]) return;
-    player.muted = false;
-    const savedProgress = (() => { try { return JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch { return {}; } })();
-    player.currentTime = Number(savedProgress[clips[selected].path] || 0);
-    const sharedState = localStorage.getItem(playbackKey) || "playing";
-    if (sharedState === "paused") { player.pause(); setIsPlaying(false); }
-    else { const attempt = player.play(); if (attempt) attempt.then(() => setIsPlaying(true)).catch(() => { setIsPlaying(false); setMessage("Press Play to hear audio. Browser autoplay may be blocked."); }); }
-    player.playbackRate = playbackRate;
-  }, [selected, clips]);
-
   function broadcastPlayback(playing: boolean) {
     localStorage.setItem(playbackKey, playing ? "playing" : "paused");
     window.dispatchEvent(new CustomEvent("zarif-video-playback", { detail: playing ? "playing" : "paused" }));
     setIsPlaying(playing);
-  }
-
-  async function togglePlayback() {
-    const player = videoRef.current;
-    if (!player) return;
-    if (player.paused) {
-      try { await player.play(); broadcastPlayback(true); }
-      catch { setMessage("Browser could not start playback. Tap Play again."); }
-    } else { player.pause(); broadcastPlayback(false); }
-  }
-
-  function changeSpeed(value: string) {
-    const rate = Number(value);
-    setPlaybackRate(rate);
-    if (videoRef.current) videoRef.current.playbackRate = rate;
-  }
-
-  function saveVideoProgress() {
-    const player = videoRef.current;
-    const clip = clips[selected];
-    if (!player || !clip) return;
-    let saved: Record<string, number> = {};
-    try { saved = JSON.parse(localStorage.getItem(progressKey) || "{}"); } catch {}
-    saved[clip.path] = player.currentTime;
-    localStorage.setItem(progressKey, JSON.stringify(saved));
   }
 
   async function addVideo(event: ChangeEvent<HTMLInputElement>) {
@@ -217,6 +184,16 @@ export default function VideoLibrary({ userId }: { userId: string }) {
               <select value={playbackRate} onChange={event => { const rate=Number(event.target.value); setPlaybackRate(rate); window.dispatchEvent(new CustomEvent("zarif-video-speed",{detail:rate})); }}>
                 <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1× NORMAL</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
               </select>
+            </label>
+            <button type="button" className="video-control-next" onClick={() => window.dispatchEvent(new CustomEvent("zarif-video-next"))}>NEXT VIDEO ↗</button>
+            <label className="video-volume-control">VOLUME
+              <input aria-label="Video volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={event => {
+                const value = Number(event.target.value);
+                setVolume(value);
+                window.localStorage.setItem("zarif-video-volume", String(value));
+                window.dispatchEvent(new CustomEvent("zarif-video-volume", { detail: value }));
+              }} />
+              <span>{Math.round(volume * 100)}%</span>
             </label>
             <span className="video-sync-state is-playing">● ONE PLAYER · SAME TIMELINE</span>
             <div className="video-library-seek">
