@@ -86,7 +86,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
         zIndex: visible ? 8 : -1,
         opacity: visible ? 1 : 0,
         visibility: visible ? "visible" : "hidden",
-        pointerEvents: "none",
+        pointerEvents: visible ? "auto" : "none",
       }}
     >
       <HomeVideoPlayer userId={userId} showControls={false} />
