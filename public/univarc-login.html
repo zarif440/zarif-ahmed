@@ -217,6 +217,12 @@ function check(){
   fp.classList.toggle('bad',!okP);pe.classList.toggle('on',!okP);
   return okE&&okP;
 }
+var prewarmSent=false;
+em.addEventListener('input',function(){
+  var valid=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(em.value.trim());
+  if(valid&&!prewarmSent){prewarmSent=true;window.parent.postMessage({type:'univarc-auth',action:'prewarm'},window.location.origin);}
+  if(!valid)prewarmSent=false;
+});
 [em,pw].forEach(function(n){n.addEventListener('input',function(){if(fe.classList.contains('bad')||fp.classList.contains('bad'))check()})});
 document.getElementById('f').addEventListener('submit',function(e){
   e.preventDefault();
