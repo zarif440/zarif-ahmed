@@ -38,12 +38,34 @@ export default function LoginPage() {
         if (error) { send(false, "Access denied. Check your email and passkey."); return; }
         window.location.replace("/");
       } else if (event.data.action === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(String(event.data.email || ""), {
-          // Always send recovery links to the live website, even when
-          // the login page is opened from localhost during development.
-          redirectTo: "https://zarifahmed.vercel.app/reset-password",
-        });
-        send(!error, error ? "Could not send reset email. Check the address." : "Password reset link sent. Check your email.");
+        const email = String(event.data.email || "").trim();
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+          send(false, "Enter a valid email address and try again.");
+          return;
+        }
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            // This exact URL must also be present in Supabase Auth's redirect allow list.
+            redirectTo: "https://zarifahmed.vercel.app/reset-password",
+          });
+          if (error) {
+            const reason = error.message.toLowerCase();
+            if (reason.includes("rate limit") || reason.includes("too many")) {
+              send(false, "Too many reset requests. Wait a while, then try once more.");
+            } else if (reason.includes("redirect") || reason.includes("url")) {
+              send(false, "Password reset redirect is not allowed yet. Site authentication settings need an update.");
+            } else if (reason.includes("email") || reason.includes("smtp") || reason.includes("provider")) {
+              send(false, "Email delivery is not configured for this address yet. The site's email service needs setup.");
+            } else {
+              send(false, "We couldn't request a reset email right now. Please try again later.");
+            }
+            return;
+          }
+          // Supabase intentionally returns success for unknown addresses to prevent account enumeration.
+          send(true, "If this email belongs to an account, a reset link has been requested. Check Inbox and Spam.");
+        } catch {
+          send(false, "Connection problem while requesting the reset email. Please try again.");
+        }
       } else if (event.data.action === "guest") {
         try {
           const response = await fetch("/api/guest", {
