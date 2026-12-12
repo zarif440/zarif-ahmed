@@ -178,13 +178,9 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       localStorage.setItem(progressKey, JSON.stringify(progress));
       localStorage.setItem(indexKey, String(index));
     };
-    const pauseAway = () => {
-      if (document.hidden) { save(); video.pause(); }
-      else if (localStorage.getItem(playbackKey) !== "paused" && video.readyState >= 2) {
-        const attempt = video.play();
-        if (attempt) attempt.catch(() => setNeedsTap(true));
-      }
-    };
+    // Route changes and temporary app/tab backgrounding must not reset or pause
+    // the one shared player. Persist the playhead; let the browser manage background audio.
+    const pauseAway = () => { save(); };
     video.addEventListener("timeupdate", save);
     document.addEventListener("visibilitychange", pauseAway);
     window.addEventListener("pagehide", save);
