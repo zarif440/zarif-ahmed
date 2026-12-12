@@ -122,6 +122,9 @@ export default function NextWorld({ photos, userId }: { photos: Photo[]; userId:
       </header>
 
       <div className="photo-world-actions">
+        <button type="button" className="photo-world-add" onClick={() => fileInput.current?.click()} disabled={uploading}>
+          {uploading ? "ADDING…" : "+ ADD PICTURE"}
+        </button>
         <div className="photo-world-menu-wrap">
           <button
             type="button"
@@ -141,9 +144,6 @@ export default function NextWorld({ photos, userId }: { photos: Photo[]; userId:
             </div>
           )}
         </div>
-        <button type="button" className="photo-world-add" onClick={() => fileInput.current?.click()} disabled={uploading}>
-          {uploading ? "ADDING…" : "+ ADD PICTURE"}
-        </button>
       </div>
 
       <input
