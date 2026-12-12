@@ -190,7 +190,8 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     window.addEventListener("pagehide", save);
     return () => {
       save();
-      video.pause();
+      // Do not pause on effect cleanup: the shared player lives in the root layout
+      // and must keep playing while App Router changes pages.
       video.removeEventListener("timeupdate", save);
       document.removeEventListener("visibilitychange", pauseAway);
       window.removeEventListener("pagehide", save);
@@ -221,7 +222,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
             onEnded={next}
             onError={() => { setFrameReady(true); setNeedsTap(true); }}
             onPlay={() => { setNeedsTap(false); localStorage.setItem(playbackKey, "playing"); }}
-            onPause={() => { if (videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
+            onPause={() => { if (!document.hidden && videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
             style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
           />
           {!frameReady && (
