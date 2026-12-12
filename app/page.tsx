@@ -1,23 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { guestAction } from "@/lib/guest-server";
 import { createClient } from "@/lib/supabase/server";
 import { createEntry, deleteEntry, signOut } from "./actions";
 import MemoryUploader from "./memory-uploader";
 import PhotoGallery from "./photo-gallery";
-import GuestHome from "./guest-home";
 
 export default async function Home() {
-  const guestToken = (await cookies()).get("univarc_guest")?.value;
-  if (guestToken) {
-    try {
-      const [content, assets] = await Promise.all([guestAction(guestToken, "content"), guestAction(guestToken, "assets")]);
-      return <GuestHome entries={content.entries || []} photos={assets.photos || []} videos={assets.videos || []} />;
-    } catch {
-      return <main className="future-dashboard" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24}}><section className="future-empty"><span>✧</span><h2>Guest session temporarily unavailable</h2><p>Refresh this page to reconnect to the shared space.</p></section></main>;
-    }
-  }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
