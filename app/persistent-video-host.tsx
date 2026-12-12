@@ -88,7 +88,7 @@ export default function PersistentVideoHost({ userId }: { userId: string | null 
         zIndex: -1,
       }}
     >
-      <HomeVideoPlayer userId={userId} showControls={pathname === "/moaana"} />
+      <HomeVideoPlayer userId={userId} showControls={false} />
     </div>
   );
 }
