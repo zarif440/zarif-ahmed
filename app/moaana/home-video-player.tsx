@@ -86,6 +86,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
         video.currentTime = savedTime;
       }
       setFrameReady(true);
+      window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: video.currentTime, duration: video.duration || 0, paused: video.paused } }));
       if (localStorage.getItem(playbackKey) === "paused") {
         video.pause();
         return;
@@ -150,6 +151,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
         const nextIndex = (current + 1) % clips.length;
         localStorage.setItem(indexKey, String(nextIndex));
         localStorage.setItem(lastClipKey, clips[nextIndex].name);
+        window.dispatchEvent(new CustomEvent("zarif-video-selected", { detail: clips[nextIndex].name }));
         return nextIndex;
       });
     };
@@ -217,6 +219,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     setIndex(nextIndex);
     window.localStorage.setItem(indexKey, String(nextIndex));
     window.localStorage.setItem(lastClipKey, clips[nextIndex].name);
+    window.dispatchEvent(new CustomEvent("zarif-video-selected", { detail: clips[nextIndex].name }));
   }
 
   return (
