@@ -49,6 +49,12 @@ export default function VideoLibrary({ userId }: { userId: string }) {
   }
 
   useEffect(() => {
+    const updateSelection = (event: Event) => {
+      const name = (event as CustomEvent<string>).detail;
+      if (!name) return;
+      const index = clips.findIndex(clip => clip.name === name);
+      if (index >= 0) setSelected(index);
+    };
     const update = (event: Event) => {
       const detail = (event as CustomEvent<{currentTime:number;duration:number;paused:boolean}>).detail;
       if (!detail) return;
@@ -57,8 +63,12 @@ export default function VideoLibrary({ userId }: { userId: string }) {
       setIsPlaying(!detail.paused);
     };
     window.addEventListener("zarif-video-time", update);
-    return () => window.removeEventListener("zarif-video-time", update);
-  }, []);
+    window.addEventListener("zarif-video-selected", updateSelection);
+    return () => {
+      window.removeEventListener("zarif-video-time", update);
+      window.removeEventListener("zarif-video-selected", updateSelection);
+    };
+  }, [clips]);
 
   function formatTime(value: number) {
     if (!Number.isFinite(value)) return "0:00";
@@ -155,13 +165,6 @@ export default function VideoLibrary({ userId }: { userId: string }) {
     setMessage("Video permanently deleted.");
   }
 
-  function playNext() {
-    if (!clips.length) return;
-    const next = (selected + 1) % clips.length;
-    setSelected(next);
-    window.localStorage.setItem(lastClipKey, clips[next].name);
-  }
-
   return (
     <main className="video-library-page">
       <header className="video-library-top">
@@ -185,6 +188,7 @@ export default function VideoLibrary({ userId }: { userId: string }) {
                 <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1× NORMAL</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
               </select>
             </label>
+            <button type="button" className="video-control-next" onClick={() => window.dispatchEvent(new CustomEvent("zarif-video-previous"))}>↖ PREVIOUS</button>
             <button type="button" className="video-control-next" onClick={() => window.dispatchEvent(new CustomEvent("zarif-video-next"))}>NEXT VIDEO ↗</button>
             <label className="video-volume-control">VOLUME
               <input aria-label="Video volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={event => {
