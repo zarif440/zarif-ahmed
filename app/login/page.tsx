@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
   const frame = useRef<HTMLIFrameElement>(null);
   const [recovery, setRecovery] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -33,7 +35,11 @@ export default function LoginPage() {
     const handleMessage = async (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== window.location.origin || !event.data || event.data.type !== "univarc-auth") return;
       const send = (ok: boolean, text: string) => frame.current?.contentWindow?.postMessage({ type: "univarc-auth-result", ok, message: text }, window.location.origin);
-      if (event.data.action === "signin") {
+      if (event.data.action === "prewarm") {
+        // Warm only public app routes/chunks. Private media remains behind password authentication.
+        router.prefetch("/");
+        router.prefetch("/moaana");
+      } else if (event.data.action === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email: String(event.data.email || ""), password: String(event.data.password || "") });
         if (error) { send(false, "Access denied. Check your email and passkey."); return; }
         window.location.replace("/");
