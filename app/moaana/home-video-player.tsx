@@ -140,6 +140,11 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       localStorage.setItem(playbackKey, "paused");
       window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: 0, duration: video.duration || 0, paused: true } }));
     };
+    const onVolume = (event: Event) => {
+      const volume = Number((event as CustomEvent<number>).detail);
+      if (video && Number.isFinite(volume)) video.volume = Math.max(0, Math.min(1, volume));
+    };
+    const onNext = () => next();
     const publishTime = () => {
       if (!video) return;
       window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: video.currentTime, duration: video.duration || 0, paused: video.paused } }));
@@ -147,6 +152,8 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     window.addEventListener("zarif-video-speed", onSpeed);
     window.addEventListener("zarif-video-seek", onSeek);
     window.addEventListener("zarif-video-stop", onStop);
+    window.addEventListener("zarif-video-volume", onVolume);
+    window.addEventListener("zarif-video-next", onNext);
     window.addEventListener("storage", onStorage);
     window.addEventListener("zarif-video-playback", onShared);
     window.addEventListener("zarif-video-selected", onSelected);
@@ -160,6 +167,8 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       window.removeEventListener("zarif-video-speed", onSpeed);
       window.removeEventListener("zarif-video-seek", onSeek);
       window.removeEventListener("zarif-video-stop", onStop);
+      window.removeEventListener("zarif-video-volume", onVolume);
+      window.removeEventListener("zarif-video-next", onNext);
       video?.removeEventListener("timeupdate", publishTime);
       video?.removeEventListener("play", publishTime);
       video?.removeEventListener("pause", publishTime);
@@ -207,17 +216,24 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       {selectedClip && activeUrl ? (
         <>
           <video
-            ref={videoRef}
             key={selectedClip.path}
             src={activeUrl}
             autoPlay
             playsInline
+            volume={1}
             controls={false}
             preload="auto"
             loop={clips.length === 1}
             onEnded={next}
             onError={() => { setFrameReady(true); setNeedsTap(true); }}
             onPlay={() => { setNeedsTap(false); localStorage.setItem(playbackKey, "playing"); }}
+            ref={(element) => {
+              videoRef.current = element;
+              if (element) {
+                const savedVolume = Number(localStorage.getItem("zarif-video-volume") ?? "1");
+                element.volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : 1;
+              }
+            }}
             onPause={() => { if (!document.hidden && videoRef.current && videoRef.current.ended === false) localStorage.setItem(playbackKey, "paused"); }}
             style={{ opacity: frameReady ? 1 : 0, transition: "opacity 180ms ease" }}
           />
