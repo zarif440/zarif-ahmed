@@ -144,7 +144,15 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       const volume = Number((event as CustomEvent<number>).detail);
       if (video && Number.isFinite(volume)) video.volume = Math.max(0, Math.min(1, volume));
     };
-    const onNext = () => next();
+    const onNext = () => {
+      if (!clips.length) return;
+      setIndex(current => {
+        const nextIndex = (current + 1) % clips.length;
+        localStorage.setItem(indexKey, String(nextIndex));
+        localStorage.setItem(lastClipKey, clips[nextIndex].name);
+        return nextIndex;
+      });
+    };
     const publishTime = () => {
       if (!video) return;
       window.dispatchEvent(new CustomEvent("zarif-video-time", { detail: { currentTime: video.currentTime, duration: video.duration || 0, paused: video.paused } }));
@@ -173,7 +181,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       video?.removeEventListener("play", publishTime);
       video?.removeEventListener("pause", publishTime);
     };
-  }, [playbackKey, lastClipKey, clips]);
+  }, [playbackKey, lastClipKey, indexKey, clips, activeUrl]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -220,7 +228,6 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
             src={activeUrl}
             autoPlay
             playsInline
-            volume={1}
             controls={false}
             preload="auto"
             loop={clips.length === 1}
