@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { GuestVideo } from "@/lib/guest-server";
+import type { GuestEntry, GuestPhoto, GuestVideo } from "@/lib/guest-server";
 import GuestHomeVideo from "./guest-home-video";
 
 export default function GuestHome({ entries, photos, videos }: { entries: GuestEntry[]; photos: GuestPhoto[]; videos: GuestVideo[] }) {
