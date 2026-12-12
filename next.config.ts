@@ -11,13 +11,22 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
+const loginFrameHeaders = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!univarc-login\\.html$).*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/univarc-login.html",
+        headers: loginFrameHeaders,
       },
     ];
   },
