@@ -215,8 +215,8 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
             src={activeUrl}
             autoPlay
             playsInline
-            controls={showControls}
-            preload="metadata"
+            controls={false}
+            preload="auto"
             loop={clips.length === 1}
             onEnded={next}
             onError={() => { setFrameReady(true); setNeedsTap(true); }}
