@@ -237,7 +237,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       window.removeEventListener("pagehide", save);
       window.removeEventListener("beforeunload", save);
     };
-  }, [selectedClip?.path, index, progressKey, indexKey, playbackKey]);
+  }, [selectedClip?.path, index, progressKey, indexKey, playbackKey, activeUrl]);
 
   function next() {
     if (!clips.length) return;
