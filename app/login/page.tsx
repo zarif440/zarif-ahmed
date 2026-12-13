@@ -189,5 +189,36 @@ export default function LoginPage() {
     );
   }
 
-  return <iframe ref={frame} title="Univarc secure login" src="/univarc-login.html" style={{ position: "fixed", inset: 0, width: "100%", height: "100dvh", border: 0, background: "#050308" }} />;
+  return (
+    <>
+      <style>{`
+        .univarc-login-frame {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100dvh;
+          border: 0;
+          background: #050308;
+        }
+
+        /* Recreate the 75% browser-zoom layout inside the login frame,
+           while the browser itself remains at 100%. */
+        @media (min-width: 675px) {
+          .univarc-login-frame {
+            width: 133.333333vw;
+            height: 133.333333dvh;
+            transform: scale(0.75);
+            transform-origin: top left;
+          }
+        }
+      `}</style>
+      <iframe
+        ref={frame}
+        title="Univarc secure login"
+        src="/univarc-login.html"
+        className="univarc-login-frame"
+      />
+    </>
+  );
 }
