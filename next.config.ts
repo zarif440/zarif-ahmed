@@ -9,20 +9,13 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
-const loginFrameHeaders = [
-];
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
       {
-        source: "/((?!univarc-login\\.html$).*)",
+        source: "/:path*",
         headers: securityHeaders,
-      },
-      {
-        source: "/univarc-login.html",
-        headers: loginFrameHeaders,
       },
     ];
   },
