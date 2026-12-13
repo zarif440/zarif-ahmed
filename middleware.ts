@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isLogin = path.startsWith("/login");
+  const isLoginAsset = path === "/univarc-login.html";
   const isResetPassword = path === "/reset-password";
   let response = NextResponse.next({ request });
 
@@ -30,7 +31,9 @@ export async function middleware(request: NextRequest) {
   // cannot override a valid signed-in owner session or show the guest interface.
   response.cookies.delete("univarc_guest");
 
-  if (!user && !isLogin && !isResetPassword) {
+  // The standalone login document is loaded inside /login as an iframe. It must be public;
+  // redirecting it back to /login creates a recursive iframe and a blank black screen.
+  if (!user && !isLogin && !isLoginAsset && !isResetPassword) {
     if (path.startsWith("/api/")) {
       return NextResponse.json({ error: error?.message || "Please sign in to continue." }, { status: 401 });
     }
