@@ -209,19 +209,29 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       localStorage.setItem(progressKey, JSON.stringify(progress));
       localStorage.setItem(indexKey, String(index));
     };
-    // Route changes and temporary app/tab backgrounding must not reset or pause
-    // the one shared player. Persist the playhead; let the browser manage background audio.
-    const pauseAway = () => { save(); };
+    // Save the exact playhead on normal playback, pause/seek, logout navigation,
+    // and when the browser backgrounds or closes the page.
+    const saveWhenHidden = () => {
+      if (document.visibilityState === "hidden") save();
+    };
     video.addEventListener("timeupdate", save);
-    document.addEventListener("visibilitychange", pauseAway);
+    video.addEventListener("pause", save);
+    video.addEventListener("seeking", save);
+    video.addEventListener("seeked", save);
+    document.addEventListener("visibilitychange", saveWhenHidden);
     window.addEventListener("pagehide", save);
+    window.addEventListener("beforeunload", save);
     return () => {
       save();
       // Do not pause on effect cleanup: the shared player lives in the root layout
       // and must keep playing while App Router changes pages.
       video.removeEventListener("timeupdate", save);
-      document.removeEventListener("visibilitychange", pauseAway);
+      video.removeEventListener("pause", save);
+      video.removeEventListener("seeking", save);
+      video.removeEventListener("seeked", save);
+      document.removeEventListener("visibilitychange", saveWhenHidden);
       window.removeEventListener("pagehide", save);
+      window.removeEventListener("beforeunload", save);
     };
   }, [selectedClip?.path, index, progressKey, indexKey, playbackKey]);
 
