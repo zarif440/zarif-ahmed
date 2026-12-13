@@ -219,6 +219,9 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
     video.addEventListener("seeking", save);
     video.addEventListener("seeked", save);
     document.addEventListener("visibilitychange", saveWhenHidden);
+    // Server Actions can sign the user out without a full page unload. Capture
+    // form submission synchronously so the latest playhead is stored before redirect.
+    document.addEventListener("submit", save, true);
     window.addEventListener("pagehide", save);
     window.addEventListener("beforeunload", save);
     return () => {
@@ -230,6 +233,7 @@ export default function HomeVideoPlayer({ userId, showControls = false }: { user
       video.removeEventListener("seeking", save);
       video.removeEventListener("seeked", save);
       document.removeEventListener("visibilitychange", saveWhenHidden);
+      document.removeEventListener("submit", save, true);
       window.removeEventListener("pagehide", save);
       window.removeEventListener("beforeunload", save);
     };
