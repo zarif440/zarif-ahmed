@@ -15,11 +15,22 @@ export default async function CapsulePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data } = await supabase.from("personal_entries").select("*").eq("user_id", user.id).eq("kind", "capsule").order("created_at", { ascending: false }).limit(100);
+  // Only harmless capsule metadata is read from the main table.
+  const { data } = await supabase.from("personal_entries")
+    .select("id,user_id,kind,title,open_at,created_at")
+    .eq("user_id", user.id).eq("kind", "capsule")
+    .order("created_at", { ascending: false }).limit(100);
   const entries = data || [];
+  // RLS on capsule_secrets returns content/media only once the opening date arrives.
+  const { data: unlockedSecrets } = await supabase.from("capsule_secrets")
+    .select("entry_id,body,media_path,open_at")
+    .eq("user_id", user.id);
+  const secretById = new Map((unlockedSecrets || []).map((secret) => [secret.entry_id, secret]));
   const now = Date.now();
-  const opened = entries.filter((entry) => !entry.open_at || new Date(entry.open_at).getTime() <= now);
-  const sealed = entries.filter((entry) => entry.open_at && new Date(entry.open_at).getTime() > now).sort((a, b) => new Date(a.open_at!).getTime() - new Date(b.open_at!).getTime());
+  const opened = entries.filter((entry) => !entry.open_at || new Date(entry.open_at).getTime() <= now)
+    .map((entry) => ({ ...entry, secret: secretById.get(entry.id) || null }));
+  const sealed = entries.filter((entry) => entry.open_at && new Date(entry.open_at).getTime() > now)
+    .sort((a, b) => new Date(a.open_at!).getTime() - new Date(b.open_at!).getTime());
 
   return (
     <main className="capsule-home capsule-v2">
@@ -31,13 +42,13 @@ export default async function CapsulePage() {
         <div className="capsule-list-heading"><div><span className="capsule-v2-kicker">YOUR PERSONAL ARCHIVE</span><h2>Moments across time.</h2></div><span className="capsule-total-label">{entries.length} SAVED</span></div>
         <div className="capsule-v2-columns">
           <section className="capsule-v2-list"><div className="capsule-v2-list-title"><span className="capsule-status-mark is-open" /><div><h3>Ready to open</h3><small>Available to read right now</small></div><b>{opened.length}</b></div>
-            {opened.length ? opened.map((entry) => <article className="capsule-v2-card" key={entry.id}><div className="capsule-v2-card-top"><span>✧ OPEN CAPSULE</span><time>{displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>{entry.body || "A moment saved for your future self."}</p>{entry.media_path && <span className="capsule-photo-tag">▧ PHOTO ATTACHED</span>}<form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>✧</span><p>No capsules are ready yet.</p></div>}
+            {opened.length ? opened.map((entry) => <article className="capsule-v2-card" key={entry.id}><div className="capsule-v2-card-top"><span>✧ OPEN CAPSULE</span><time>{displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>{entry.secret?.body || "A moment saved for your future self."}</p>{entry.secret?.media_path && <span className="capsule-photo-tag">▧ PHOTO ATTACHED</span>}<form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>✧</span><p>No capsules are ready yet.</p></div>}
           </section>
           <section className="capsule-v2-list"><div className="capsule-v2-list-title"><span className="capsule-status-mark is-locked" /><div><h3>Sealed for later</h3><small>Waiting for their opening date</small></div><b>{sealed.length}</b></div>
-            {sealed.length ? sealed.map((entry) => <article className="capsule-v2-card is-sealed" key={entry.id}><div className="capsule-v2-card-top"><span>◈ SEALED</span><time>OPENS {displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>{entry.body || "A message is waiting here."}</p>{entry.media_path && <span className="capsule-photo-tag">▧ PHOTO ATTACHED</span>}<form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>◈</span><p>Nothing sealed for a future date.</p></div>}
+            {sealed.length ? sealed.map((entry) => <article className="capsule-v2-card is-sealed" key={entry.id}><div className="capsule-v2-card-top"><span>◈ SEALED</span><time>OPENS {displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>◈ This capsule is sealed. Its message and photo will be revealed when the opening date arrives.</p><form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>◈</span><p>Nothing sealed for a future date.</p></div>}
           </section>
         </div>
-        {entries.some((entry) => entry.media_path) && <div className="capsule-photos-v2"><div className="capsule-v2-kicker">VISUAL MOMENTS</div><PhotoGallery paths={entries.filter((entry) => entry.media_path).map((entry) => ({ id: entry.id, path: entry.media_path as string, title: entry.title }))} /></div>}
+        {opened.some((entry) => entry.secret?.media_path) && <div className="capsule-photos-v2"><div className="capsule-v2-kicker">VISUAL MOMENTS</div><PhotoGallery paths={opened.filter((entry) => entry.secret?.media_path).map((entry) => ({ id: entry.id, path: entry.secret!.media_path as string, title: entry.title }))} /></div>}
       </section>
       <footer className="archive-footer capsule-footer-v2">ZARIF'S PRIVATE TIME CAPSULE <span>✦</span> OPEN WHEN THE TIME IS RIGHT</footer>
     </main>
