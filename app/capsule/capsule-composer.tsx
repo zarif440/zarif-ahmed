@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function CapsuleComposer({ userId }: { userId: string }) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
 
   async function saveCapsule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,52 +20,59 @@ export default function CapsuleComposer({ userId }: { userId: string }) {
     const openAt = String(data.get("open_at") || "");
     const file = data.get("photo");
 
-    if (!title) { setMessage("Give your capsule a title first."); return; }
-    if (file instanceof File && file.size > 10 * 1024 * 1024) { setMessage("Choose an image up to 10 MB."); return; }
+    if (!title) { setFailed(true); setMessage("Please enter a capsule title."); return; }
+    if (openAt && (!Number.isFinite(new Date(openAt).getTime()) || new Date(openAt).getTime() <= Date.now())) {
+      setFailed(true); setMessage("Choose a future opening date and time."); return;
+    }
+    if (file instanceof File && file.size > 10 * 1024 * 1024) { setFailed(true); setMessage("Choose an image up to 10 MB."); return; }
     if (file instanceof File && file.size > 0 && !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-      setMessage("Photo format must be JPG, PNG, WEBP or GIF."); return;
+      setFailed(true); setMessage("Photo format must be JPG, PNG, WEBP or GIF."); return;
     }
 
     setBusy(true);
-    setMessage("");
+    setFailed(false);
+    setMessage("Saving your capsule…");
     const supabase = createClient();
     let mediaPath: string | null = null;
     let entryId: string | null = null;
 
     try {
       if (file instanceof File && file.size > 0) {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "");
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "") || "photo";
         mediaPath = userId + "/" + crypto.randomUUID() + "-" + safeName;
         const { error } = await supabase.storage.from("zarif-memories").upload(mediaPath, file, { contentType: file.type, upsert: false });
-        if (error) throw new Error("The photo could not be uploaded. Try again.");
+        if (error) throw new Error("Photo upload failed: " + error.message);
       }
 
       const normalizedOpenAt = openAt ? new Date(openAt).toISOString() : null;
       const { data: entry, error: entryError } = await supabase.from("personal_entries").insert({
         user_id: userId, kind: "capsule", title, body: "", open_at: normalizedOpenAt, media_path: null,
       }).select("id").single();
-      if (entryError || !entry) throw new Error("Your capsule could not be saved. Please try again.");
+      if (entryError) throw new Error("Capsule record failed: " + entryError.message);
+      if (!entry?.id) throw new Error("The database did not return a capsule ID.");
       entryId = entry.id;
 
       const { error: secretError } = await supabase.from("capsule_secrets").insert({
         entry_id: entryId, user_id: userId, body, media_path: mediaPath, open_at: normalizedOpenAt,
       });
-      if (secretError) throw new Error("Your capsule content could not be sealed. Please try again.");
+      if (secretError) throw new Error("Sealing the message failed: " + secretError.message);
 
-      formRef.current?.reset();
-      setMessage("Your capsule has been sealed.");
+      form.reset();
+      setFailed(false);
+      setMessage("Capsule sealed successfully.");
       router.refresh();
     } catch (error) {
       if (entryId) await supabase.from("personal_entries").delete().eq("id", entryId).eq("user_id", userId);
       if (mediaPath) await supabase.storage.from("zarif-memories").remove([mediaPath]);
-      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      setFailed(true);
+      setMessage(error instanceof Error ? error.message : "Could not save the capsule. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form ref={formRef} className="capsule-composer-v2" onSubmit={saveCapsule}>
+    <form className="capsule-composer-v2" onSubmit={saveCapsule}>
       <div className="capsule-composer-heading">
         <div><span className="capsule-v2-kicker">CREATE A NEW CAPSULE</span><h2>Save a moment for later.</h2></div>
         <span className="capsule-composer-symbol">✧</span>
@@ -77,7 +84,7 @@ export default function CapsuleComposer({ userId }: { userId: string }) {
         <label className="capsule-field capsule-open-field"><span>OPEN DATE <small>LEAVE EMPTY TO OPEN NOW</small></span><input name="open_at" type="datetime-local" /></label>
       </div>
       <div className="capsule-composer-footer"><p>Your capsule is private to your account.</p><button type="submit" disabled={busy}>{busy ? "SEALING…" : "SEAL THIS CAPSULE ↗"}</button></div>
-      {message && <p className="capsule-compose-status" role="status">{message}</p>}
+      {message && <p className="capsule-compose-status" role="status" aria-live="polite" style={{ color: failed ? "#ff9b9b" : "inherit" }}>{message}</p>}
     </form>
   );
 }
