@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signOut, deleteEntry } from "../actions";
+import { signOut } from "../actions";
 import CapsuleComposer from "./capsule-composer";
 import PhotoGallery from "../photo-gallery";
 
@@ -42,10 +42,10 @@ export default async function CapsulePage() {
         <div className="capsule-list-heading"><div><span className="capsule-v2-kicker">YOUR PERSONAL ARCHIVE</span><h2>Moments across time.</h2></div><span className="capsule-total-label">{entries.length} SAVED</span></div>
         <div className="capsule-v2-columns">
           <section className="capsule-v2-list"><div className="capsule-v2-list-title"><span className="capsule-status-mark is-open" /><div><h3>Ready to open</h3><small>Available to read right now</small></div><b>{opened.length}</b></div>
-            {opened.length ? opened.map((entry) => <article className="capsule-v2-card" key={entry.id}><div className="capsule-v2-card-top"><span>✧ OPEN CAPSULE</span><time>{displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>{entry.secret?.body || "A moment saved for your future self."}</p>{entry.secret?.media_path && <span className="capsule-photo-tag">▧ PHOTO ATTACHED</span>}<form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>✧</span><p>No capsules are ready yet.</p></div>}
+            {opened.length ? opened.map((entry) => <article className="capsule-v2-card" key={entry.id}><div className="capsule-v2-card-top"><span>✧ OPEN CAPSULE</span><time>{displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>{entry.secret?.body || "A moment saved for your future self."}</p>{entry.secret?.media_path && <span className="capsule-photo-tag">▧ PHOTO ATTACHED</span>}</article>) : <div className="capsule-v2-empty"><span>✧</span><p>No capsules are ready yet.</p></div>}
           </section>
           <section className="capsule-v2-list"><div className="capsule-v2-list-title"><span className="capsule-status-mark is-locked" /><div><h3>Sealed for later</h3><small>Waiting for their opening date</small></div><b>{sealed.length}</b></div>
-            {sealed.length ? sealed.map((entry) => <article className="capsule-v2-card is-sealed" key={entry.id}><div className="capsule-v2-card-top"><span>◈ SEALED</span><time>OPENS {displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>◈ This capsule is sealed. Its message and photo will be revealed when the opening date arrives.</p><form action={deleteEntry} className="capsule-delete-form"><input type="hidden" name="id" value={entry.id}/><button type="submit">DELETE CAPSULE ×</button></form></article>) : <div className="capsule-v2-empty"><span>◈</span><p>Nothing sealed for a future date.</p></div>}
+            {sealed.length ? sealed.map((entry) => <article className="capsule-v2-card is-sealed" key={entry.id}><div className="capsule-v2-card-top"><span>◈ SEALED</span><time>OPENS {displayDate(entry.open_at)}</time></div><h4>{entry.title}</h4><p>◈ This capsule is sealed. Its message and photo will be revealed when the opening date arrives.</p></article>) : <div className="capsule-v2-empty"><span>◈</span><p>Nothing sealed for a future date.</p></div>}
           </section>
         </div>
         {opened.some((entry) => entry.secret?.media_path) && <div className="capsule-photos-v2"><div className="capsule-v2-kicker">VISUAL MOMENTS</div><PhotoGallery paths={opened.filter((entry) => entry.secret?.media_path).map((entry) => ({ id: entry.id, path: entry.secret!.media_path as string, title: entry.title }))} /></div>}
