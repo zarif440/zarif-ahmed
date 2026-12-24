@@ -46,7 +46,9 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
           const reason = error.message.toLowerCase();
-          if (reason.includes("invalid login credentials")) {
+          if (error.status === 402) {
+            send(false, "Supabase has temporarily restricted this project due to an organization usage or billing limit. This is not a wrong-passkey error. The account owner must check Supabase Organization > Settings > Usage.");
+          } else if (reason.includes("invalid login credentials")) {
             send(false, "Email or passkey is incorrect. Check the email spelling and try again.");
           } else if (reason.includes("email not confirmed")) {
             send(false, "This account's email has not been confirmed yet.");
