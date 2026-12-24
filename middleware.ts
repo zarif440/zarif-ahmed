@@ -5,7 +5,7 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isLogin = path.startsWith("/login");
   const isLoginAsset = path === "/univarc-login.html";
-  const isResetPassword = path === "/reset-password";
+  const isChangePassword = path === "/change-password";
   let response = NextResponse.next({ request });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
 
   // The standalone login document is loaded inside /login as an iframe. It must be public;
   // redirecting it back to /login creates a recursive iframe and a blank black screen.
-  if (!user && !isLogin && !isLoginAsset && !isResetPassword) {
+  if (!user && !isLogin && !isLoginAsset && !isChangePassword) {
     if (path.startsWith("/api/")) {
       return NextResponse.json({ error: error?.message || "Please sign in to continue." }, { status: 401 });
     }
