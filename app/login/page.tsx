@@ -82,7 +82,7 @@ export default function LoginPage() {
         }
       } else if (event.data.action === "reset") {
         const email = String(event.data.email || "").trim();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
           send(false, "Enter a valid email address and try again.");
           return;
         }
