@@ -142,7 +142,7 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
       <div class="err" id="pe">Passkey must be at least 6 characters.</div>
       <div class="row">
         <label class="chk"><input type="checkbox" id="rm" checked> Keep me signed in</label>
-        <span class="login-links"><a href="#forgot" id="forgot">Forgot passkey?</a></span>
+        
       </div>
       <button class="btn" id="go" type="submit">
         <span class="spin"></span>
@@ -150,7 +150,7 @@ h1{font-size:72px;text-align:left;margin-bottom:8px}
         <svg class="t" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
       </button>
     </form>
-    <div class="foot">PRIVATE ACCESS · OWNER ONLY</div>
+    <div class="foot"><a href="/change-password" target="_top">Change passkey</a><br><span>PRIVATE ACCESS · OWNER ONLY</span></div>
   </section>
   <div class="copy">© 2026 Zarif Ahmed · Univarc</div>
 </main>
@@ -217,14 +217,6 @@ document.getElementById('f').addEventListener('submit',function(e){
   try{if(document.getElementById('rm').checked)localStorage.setItem('zarif_email',em.value.trim());else localStorage.removeItem('zarif_email')}catch(e){}
   go.classList.add('load');go.disabled=true;
   window.parent.postMessage({type:'univarc-auth',action:'signin',email:em.value.trim(),password:pw.value},window.location.origin);
-});
-document.getElementById('forgot').addEventListener('click',function(e){
-  e.preventDefault();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){
-    ee.textContent='Enter your email first to reset your passkey.';ee.classList.add('on');em.focus();return;
-  }
-  go.classList.add('load');go.disabled=true;
-  window.parent.postMessage({type:'univarc-auth',action:'reset',email:em.value.trim()},window.location.origin);
 });
 window.addEventListener('message',function(e){
   if(e.source!==window.parent||e.origin!==window.location.origin||!e.data||e.data.type!=='univarc-auth-result')return;
