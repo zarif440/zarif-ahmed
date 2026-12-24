@@ -16,7 +16,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    let active = true;
+    let active = true;\n    let signingIn = false;
 
     // Supabase completes the recovery callback and emits PASSWORD_RECOVERY.
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
@@ -40,9 +40,45 @@ export default function LoginPage() {
         router.prefetch("/");
         router.prefetch("/moaana");
       } else if (event.data.action === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email: String(event.data.email || ""), password: String(event.data.password || "") });
-        if (error) { send(false, "Access denied. Check your email and passkey."); return; }
-        window.location.replace("/");
+        if (signingIn) return;
+        signingIn = true;
+        try {
+          const email = String(event.data.email || "").trim();
+          const password = String(event.data.password || "");
+          if (!email || !password) {
+            send(false, "Enter both your email and passkey.");
+            return;
+          }
+
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) {
+            const reason = error.message.toLowerCase();
+            if (reason.includes("invalid login credentials")) {
+              send(false, "Email or passkey is incorrect. Check the email spelling and try again.");
+            } else if (reason.includes("email not confirmed")) {
+              send(false, "This account's email has not been confirmed yet.");
+            } else if (reason.includes("too many requests") || reason.includes("rate limit")) {
+              send(false, "Too many sign-in attempts. Wait a few minutes and try again.");
+            } else if (reason.includes("fetch") || reason.includes("network")) {
+              send(false, "Connection to the secure sign-in service failed. Check your internet and retry.");
+            } else {
+              send(false, "Sign-in could not be completed. Please try again.");
+            }
+            return;
+          }
+
+          // Confirm that Supabase has persisted a usable session before navigating.
+          const { data: verified, error: verifyError } = await supabase.auth.getUser();
+          if (verifyError || !verified.user || !data.session) {
+            send(false, "Your sign-in was accepted, but the secure session did not finish saving. Please retry.");
+            return;
+          }
+          window.location.replace("/");
+        } catch {
+          send(false, "A connection problem interrupted sign-in. Please try again.");
+        } finally {
+          signingIn = false;
+        }
       } else if (event.data.action === "reset") {
         const email = String(event.data.email || "").trim();
         if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
