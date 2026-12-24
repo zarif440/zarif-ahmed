@@ -16,7 +16,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    let active = true;\n    let signingIn = false;
+    let active = true;
+    let signingIn = false;
 
     // Supabase completes the recovery callback and emits PASSWORD_RECOVERY.
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
