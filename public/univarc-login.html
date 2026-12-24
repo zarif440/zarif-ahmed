@@ -206,7 +206,7 @@ function check(){
 }
 var prewarmSent=false;
 em.addEventListener('input',function(){
-  var valid=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(em.value.trim());
+  var valid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim());
   if(valid&&!prewarmSent){prewarmSent=true;window.parent.postMessage({type:'univarc-auth',action:'prewarm'},window.location.origin);}
   if(!valid)prewarmSent=false;
 });
